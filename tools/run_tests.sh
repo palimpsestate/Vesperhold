@@ -8,6 +8,7 @@ for test_name in \
   test_sunlight_model \
   test_vampire_rules \
   test_vampire_pawn \
+  test_camera_controller \
   test_character_creation_smoke \
   test_scene_smoke
 do
