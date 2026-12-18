@@ -210,7 +210,13 @@ func _generate_demo_map() -> void:
 func _spawn_founding_vampire() -> void:
 	player = VAMPIRE_SCENE.instantiate()
 	player.name = "FoundingVampire"
-	player.configure(GameState.get_founding_vampire())
+	var game_state := get_node_or_null("/root/GameState")
+	var founding_profile: Dictionary
+	if game_state != null:
+		founding_profile = game_state.call("get_founding_vampire")
+	else:
+		founding_profile = {\n\t\t\t"name": "Aldric Vesper", "presentation": "Father", "bloodline": "Sovereign",\n\t\t\t"attributes": {"might": 4, "agility": 4, "endurance": 4, "presence": 6, "will": 5, "stealth": 4},\n\t\t\t"max_health": 130, "health": 130, "hunger": 30.0, "blood_stock": 60,\n\t\t\t"hunger_multiplier": 1.0, "sunlight_damage_multiplier": 1.0, "requires_sleep": true,\n\t\t\t"power_key": "sovereign_presence", "is_legendary": false, "safe_house_count": 1, "starting_alertness": 0\n\t\t}
+	player.configure(founding_profile)
 	player.global_position = _cell_center(CRYPT_CELL)
 	player.z_index = 12
 	add_child(player)
