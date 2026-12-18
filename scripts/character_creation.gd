@@ -350,7 +350,7 @@ func _refresh_legendary_powers() -> void:
 		legendary_power_option.select(0)
 
 func _refresh_screen(_unused: Variant = null) -> void:
-	if not is_node_ready() or credit_label == null:
+	if credit_label == null:
 		return
 	var budget := _creation_budget()
 	var spent := _spent_credits()
