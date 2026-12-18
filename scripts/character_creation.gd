@@ -413,5 +413,9 @@ func _create_vampire() -> void:
 		_selected_trait_array(),
 		power_key
 	)
-	GameState.set_founding_vampire(profile)
+	var game_state := get_node_or_null("/root/GameState")
+	if game_state == null:
+		push_error("GameState autoload is missing; cannot begin the estate simulation.")
+		return
+	game_state.call("set_founding_vampire", profile)
 	get_tree().change_scene_to_file("res://scenes/main.tscn")
