@@ -32,21 +32,19 @@ func _build_screen() -> void:
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 24)
-	margin.add_theme_constant_override("margin_right", 24)
-	margin.add_theme_constant_override("margin_top", 18)
-	margin.add_theme_constant_override("margin_bottom", 18)
-	add_child(margin)
-
-	var main_column := VBoxContainer.new()
-	main_column.add_theme_constant_override("separation", 12)
-	margin.add_child(main_column)
-
+	# Fixed header.
 	var header := VBoxContainer.new()
+	header.anchor_left = 0.0
+	header.anchor_right = 1.0
+	header.anchor_top = 0.0
+	header.anchor_bottom = 0.0
+	header.offset_left = 24
+	header.offset_right = -24
+	header.offset_top = 16
+	header.offset_bottom = 76
 	header.add_theme_constant_override("separation", 2)
-	main_column.add_child(header)
+	add_child(header)
+
 	var title := Label.new()
 	title.text = "VESPERHOLD  //  THE FOUNDING BLOOD"
 	title.add_theme_font_size_override("font_size", 26)
@@ -57,13 +55,27 @@ func _build_screen() -> void:
 	subtitle.add_theme_color_override("font_color", Color(0.63, 0.66, 0.72))
 	header.add_child(subtitle)
 
+	# The configuration columns scroll independently from the fixed action bar.
+	var content_scroll := ScrollContainer.new()
+	content_scroll.anchor_left = 0.0
+	content_scroll.anchor_right = 1.0
+	content_scroll.anchor_top = 0.0
+	content_scroll.anchor_bottom = 1.0
+	content_scroll.offset_left = 24
+	content_scroll.offset_right = -24
+	content_scroll.offset_top = 88
+	content_scroll.offset_bottom = -154
+	content_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	content_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	add_child(content_scroll)
+
 	var columns := HBoxContainer.new()
-	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	columns.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	columns.add_theme_constant_override("separation", 12)
-	main_column.add_child(columns)
+	content_scroll.add_child(columns)
 
 	var identity_panel := _make_panel()
-	identity_panel.custom_minimum_size.x = 280
+	identity_panel.custom_minimum_size = Vector2(275, 0)
 	columns.add_child(identity_panel)
 	var identity := VBoxContainer.new()
 	identity.add_theme_constant_override("separation", 8)
@@ -95,7 +107,7 @@ func _build_screen() -> void:
 
 	bloodline_description = Label.new()
 	bloodline_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	bloodline_description.custom_minimum_size.y = 150
+	bloodline_description.custom_minimum_size.y = 130
 	bloodline_description.add_theme_color_override("font_color", Color(0.76, 0.75, 0.73))
 	identity.add_child(bloodline_description)
 
@@ -106,13 +118,13 @@ func _build_screen() -> void:
 	identity.add_child(lineage_note)
 
 	var stats_panel := _make_panel()
-	stats_panel.custom_minimum_size.x = 310
+	stats_panel.custom_minimum_size = Vector2(300, 0)
 	columns.add_child(stats_panel)
 	var stats := VBoxContainer.new()
 	stats.add_theme_constant_override("separation", 8)
 	stats_panel.add_child(stats)
 	_add_section_title(stats, "STARTING ATTRIBUTES")
-	_add_label(stats, "Base value: 4 · Buy up to 8 before bloodline modifiers.")
+	_add_label(stats, "Base value: 4 · Each +1 attribute costs 1 credit. Buy up to 8 before bloodline modifiers.")
 	for stat_key in VampireRules.STAT_KEYS:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 5)
@@ -148,21 +160,18 @@ func _build_screen() -> void:
 
 	var trait_panel := _make_panel()
 	trait_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	trait_panel.custom_minimum_size.x = 350
 	columns.add_child(trait_panel)
 	var trait_column := VBoxContainer.new()
 	trait_column.add_theme_constant_override("separation", 5)
 	trait_panel.add_child(trait_column)
 	_add_section_title(trait_column, "TRAITS & BURDENS")
-	_add_label(trait_column, "Boons cost credits. Drawbacks grant credits. Standard starts cap at 18; only Legendary Vampire raises the ceiling.")
+	_add_label(trait_column, "Boons spend credits; drawbacks grant them. A +1 attribute boon costs the same as buying +1 directly.")
 
-	var trait_scroll := ScrollContainer.new()
-	trait_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	trait_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	trait_column.add_child(trait_scroll)
 	var trait_list := VBoxContainer.new()
 	trait_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	trait_list.add_theme_constant_override("separation", 2)
-	trait_scroll.add_child(trait_list)
+	trait_column.add_child(trait_list)
 
 	_add_section_title(trait_list, "BOONS · COST CREDITS")
 	for trait_key in VampireRules.get_trait_names_by_kind("boon"):
@@ -183,38 +192,58 @@ func _build_screen() -> void:
 	legendary_power_option.item_selected.connect(_refresh_screen)
 	legendary_power_row.add_child(legendary_power_option)
 
+	# Fixed footer: always visible, even when the configuration columns need scrolling.
 	var footer := _make_panel()
-	main_column.add_child(footer)
-	var footer_column := VBoxContainer.new()
-	footer_column.add_theme_constant_override("separation", 5)
-	footer.add_child(footer_column)
+	footer.anchor_left = 0.0
+	footer.anchor_right = 1.0
+	footer.anchor_top = 1.0
+	footer.anchor_bottom = 1.0
+	footer.offset_left = 24
+	footer.offset_right = -24
+	footer.offset_top = -142
+	footer.offset_bottom = -16
+	footer.custom_minimum_size.y = 126
+	add_child(footer)
+
+	var footer_row := HBoxContainer.new()
+	footer_row.add_theme_constant_override("separation", 12)
+	footer.add_child(footer_row)
+	var footer_information := VBoxContainer.new()
+	footer_information.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	footer_information.add_theme_constant_override("separation", 3)
+	footer_row.add_child(footer_information)
+
 	credit_label = Label.new()
 	credit_label.add_theme_font_size_override("font_size", 17)
 	credit_label.add_theme_color_override("font_color", Color(0.94, 0.81, 0.57))
-	footer_column.add_child(credit_label)
+	footer_information.add_child(credit_label)
 	summary_label = Label.new()
+	summary_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	summary_label.add_theme_color_override("font_color", Color(0.70, 0.73, 0.79))
-	footer_column.add_child(summary_label)
+	footer_information.add_child(summary_label)
 	warning_label = Label.new()
+	warning_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	warning_label.add_theme_color_override("font_color", Color(0.88, 0.48, 0.39))
-	footer_column.add_child(warning_label)
+	footer_information.add_child(warning_label)
 
-	var footer_actions := HBoxContainer.new()
-	footer_column.add_child(footer_actions)
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	footer_actions.add_child(spacer)
+	var footer_actions := VBoxContainer.new()
+	footer_actions.alignment = BoxContainer.ALIGNMENT_CENTER
+	footer_actions.add_theme_constant_override("separation", 6)
+	footer_row.add_child(footer_actions)
 	var reset_button := Button.new()
 	reset_button.text = "Reset attributes"
+	reset_button.custom_minimum_size = Vector2(180, 32)
 	reset_button.pressed.connect(_reset_attributes)
 	footer_actions.add_child(reset_button)
 	create_button = Button.new()
-	create_button.text = "Awaken the Founding Vampire"
-	create_button.custom_minimum_size = Vector2(260, 42)
+	create_button.text = "AWAKEN THE FOUNDING VAMPIRE"
+	create_button.custom_minimum_size = Vector2(280, 48)
 	create_button.pressed.connect(_create_vampire)
+	create_button.tooltip_text = "Commit your sire's creation and enter the manor."
 	footer_actions.add_child(create_button)
 
 func _make_panel() -> PanelContainer:
+
 	var panel := PanelContainer.new()
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.075, 0.083, 0.108, 0.96)
