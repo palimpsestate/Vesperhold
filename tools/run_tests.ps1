@@ -3,12 +3,21 @@ param(
 )
 
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
-
 & $Godot --headless --path $ProjectRoot --editor --quit
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-& $Godot --headless --path $ProjectRoot --script "res://tests/test_sunlight_model.gd"
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+$Tests = @(
+    "test_sunlight_model",
+    "test_vampire_rules",
+    "test_vampire_pawn",
+    "test_character_creation_smoke",
+    "test_scene_smoke"
+)
 
-& $Godot --headless --path $ProjectRoot --script "res://tests/test_scene_smoke.gd"
+foreach ($Test in $Tests) {
+    & $Godot --headless --path $ProjectRoot --script "res://tests/$Test.gd"
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+
+& $Godot --headless --path $ProjectRoot --quit-after 3
 exit $LASTEXITCODE
