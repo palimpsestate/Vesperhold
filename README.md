@@ -56,18 +56,19 @@ Some drawbacks are recorded on the sire profile now, but their full world conseq
 
 ## M2 — playing the founding vampire
 
-After character creation, the sire begins in the manor crypt. The estate HUD displays health, hunger, stored blood, bloodline and active gift.
+After character creation, the sire begins in the manor crypt. The estate HUD displays health, hunger, stored blood, bloodline and active gift. The camera follows the sire by default with smooth tracking. Middle- or right-mouse dragging enters free-look mode for scouting the estate; press `F` or use the Camera button to snap back to the sire and resume following.
 
 | Input | Action |
 |---|---|
-| `WASD` or arrow keys | Move the vampire |
+| `WASD` or arrow keys | Move the vampire; the camera follows the sire by default |
 | `E` | Feed from the sealed blood vault when nearby |
 | `T` | Rest in the founding crypt; ordinary vampires wake automatically at dusk |
 | `Q` | Activate the bloodline gift |
 | `Space` | Pause/resume the simulation clock |
 | `1`–`6` | Select, floor, wall, door, roof, erase tools |
 | Left click | Select a tile or use the active construction tool |
-| Middle mouse drag | Pan the camera |
+| Middle or right mouse drag | Temporarily pan the free camera; following switches off while scouting |
+| `F` or click Camera button | Toggle camera follow; enabling it recenters on the sire |
 | Mouse wheel | Zoom |
 | `V` | Toggle sunlight overlay |
 | `R` | Toggle roof cutaway; hidden roofs still protect against sunlight |
