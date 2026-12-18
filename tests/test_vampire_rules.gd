@@ -15,6 +15,7 @@ func _initialize() -> void:
 	_test_eclipsed_lifestyle()
 	_test_legendary_profile_flags()
 	_test_boons_consume_credits()
+	_test_boon_pricing_matches_benefits()
 	print("\nVampire rules tests: %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
 
@@ -75,7 +76,20 @@ func _test_boons_consume_credits() -> void:
 	var stats := _base_stats()
 	var traits: Array[String] = ["iron_will", "graceful_predator"]
 	var spent := VampireRules.calculate_spent_credits(stats, traits)
-	_check(spent == 4, "boons consume creation credits")
+	_check(spent == 2, "two +1 attribute boons cost two credits total")
+	var directly_purchased := _base_stats()
+	directly_purchased["will"] = 5
+	directly_purchased["agility"] = 5
+	_check(spent == VampireRules.calculate_spent_credits(directly_purchased, []), "buying two +1 attributes directly costs the same as the equivalent boons")
+
+func _test_boon_pricing_matches_benefits() -> void:
+	_check(VampireRules.TRAITS["iron_will"]["cost"] == 1, "Iron Will +1 attribute boon costs one credit")
+	_check(VampireRules.TRAITS["graceful_predator"]["cost"] == 1, "Graceful Predator +1 attribute boon costs one credit")
+	_check(VampireRules.TRAITS["commanding_presence"]["cost"] == 1, "Commanding Presence +1 attribute boon costs one credit")
+	_check(VampireRules.TRAITS["predator_constitution"]["cost"] == 2, "20 additional health costs two credits")
+	_check(VampireRules.TRAITS["blood_reserve"]["cost"] == 1, "30 additional stored blood units cost one credit")
+	var profile := VampireRules.build_profile("Test", "Father", "Sovereign", _base_stats(), ["iron_will"], "")
+	_check(profile["attributes"]["will"] == 5, "one-credit attribute boon actually grants +1 to its attribute")
 
 func _base_stats() -> Dictionary:
 	return {"might": 4, "agility": 4, "endurance": 4, "presence": 4, "will": 4, "stealth": 4}
