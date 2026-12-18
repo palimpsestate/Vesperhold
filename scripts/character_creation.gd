@@ -82,6 +82,7 @@ func _build_screen() -> void:
 	presentation_option = OptionButton.new()
 	presentation_option.add_item("Father")
 	presentation_option.add_item("Mother")
+	presentation_option.item_selected.connect(_refresh_screen)
 	identity.add_child(presentation_option)
 
 	_add_label(identity, "Bloodline")
@@ -249,7 +250,10 @@ func _add_trait_button(parent: Node, trait_key: String) -> void:
 		cost_text = "  (−%d)" % int(trait_data["cost"])
 	else:
 		cost_text = "  (+%d)" % int(trait_data["credit"])
-	check.text = str(trait_data["name"]) + cost_text
+	var trait_display_name := str(trait_data["name"])
+	if trait_key == "dark_parent":
+		trait_display_name = "Dark Father"
+	check.text = trait_display_name + cost_text
 	check.tooltip_text = str(trait_data["description"])
 	check.toggled.connect(_on_trait_toggled.bind(trait_key))
 	parent.add_child(check)
@@ -350,6 +354,9 @@ func _refresh_screen(_unused: Variant = null) -> void:
 		return
 	var budget := _creation_budget()
 	var spent := _spent_credits()
+	if trait_buttons.has("dark_parent"):
+		var parent_title := "Father" if presentation_option.selected == 0 else "Mother"
+		trait_buttons["dark_parent"].text = "Dark %s  (+5)" % parent_title
 	var remaining := budget - spent
 	var regular_drawbacks := _regular_drawback_credits()
 	var is_legendary := selected_traits.has("legendary")
