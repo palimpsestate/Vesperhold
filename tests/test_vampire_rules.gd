@@ -89,9 +89,9 @@ func _test_boon_pricing_matches_benefits() -> void:
 	_check(VampireRules.TRAITS["predator_constitution"]["cost"] == 2, "20 additional health costs two credits")
 	_check(VampireRules.TRAITS["blood_reserve"]["cost"] == 1, "30 additional stored blood units cost one credit")
 	var one_boon: Array[String] = ["iron_will"]
-	var final_attributes: Dictionary = VampireRules.calculate_final_attributes("Sovereign", _base_stats(), one_boon)
+	var final_attributes: Dictionary = VampireRules.calculate_final_attributes("Ferox", _base_stats(), one_boon)
 	_check(int(final_attributes["will"]) == 5, "one-credit attribute boon actually grants +1 to its attribute")
-	var profile := VampireRules.build_profile("Test", "Father", "Sovereign", _base_stats(), one_boon, "")
+	var profile := VampireRules.build_profile("Test", "Father", "Ferox", _base_stats(), one_boon, "")
 	_check(int(profile["attributes"]["will"]) == 5, "built sire profile retains the one-credit attribute boon")
 
 func _base_stats() -> Dictionary:
