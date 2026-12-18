@@ -22,7 +22,7 @@ jobs:
           mkdir -p /tmp/godot-4.8
           unzip -q /tmp/godot-4.8.zip -d /tmp/godot-4.8
           chmod +x /tmp/godot-4.8/Godot_v4.8-stable_linux.x86_64
-          echo "/tmp/godot-4.8" >> "$GITHUB_PATH"
+          sudo ln -sf /tmp/godot-4.8/Godot_v4.8-stable_linux.x86_64 /usr/local/bin/godot
 
       - name: Import project and parse resources
         run: godot --headless --path . --editor --quit
