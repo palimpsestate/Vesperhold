@@ -17,6 +17,8 @@ Official Godot 4.8 archive: https://godotengine.org/download/archive/4.8-stable/
 
 ## M2 — founding sire creation
 
+The opening screen keeps the **Awaken the Founding Vampire** action in a fixed bottom bar while the identity, attributes, and traits columns scroll independently above it. The action remains visible at compact window sizes.
+
 The opening screen lets the player set:
 - Sire name and Father/Mother presentation.
 - One of five bloodlines.
@@ -29,7 +31,7 @@ The opening screen lets the player set:
 - Ordinary drawbacks can grant up to **8 additional credits**.
 - Standard creation ceiling: **18 credits**.
 - **Legendary Vampire** is the only drawback that can break the standard ceiling; it grants a separate **6-credit** bonus, allowing up to **24 credits**.
-- Boons spend credits. Attribute increases above the base value of 4 also spend credits.
+- Boons spend credits. Attribute increases above the base value of 4 cost **1 credit per attribute point**. The +1 attribute boons (Iron Will, Graceful Predator, Commanding Presence) also cost **1 credit each**. Predator's Constitution (+20 health) costs 2; Deep Blood Reserve (+30 stored blood units) costs 1.
 - Purchased attribute values are capped at 8 before bloodline and trait modifiers.
 
 ### Bloodlines
@@ -114,7 +116,9 @@ The GitHub Actions workflow downloads Godot 4.8 stable and runs:
 6. Estate scene resource test.
 7. A short headless launch of the configured game entry scene.
 
-**Verified M2 run:** the Godot 4.8 headless workflow completed successfully on commit `7ddae936c4651e0ffd68ae24c82dda15879f376a`. It passed 56 assertions (14 sunlight, 20 creation rules, 11 vampire behavior, 4 creator UI, and 7 estate-scene resource checks), with zero failures. Project import and the short game-entry launch also passed. [View the successful run](https://github.com/palimpsestate/Vesperhold/actions/runs/50408531431).
+**Verified M2 run:** the Godot 4.8 headless workflow completed successfully on commit `ac39f46c80f278693cabe274de066463217c49df`. It passed 56 assertions (14 sunlight, 20 creation rules, 11 vampire behavior, 4 creator UI, and 7 estate-scene resource checks), with zero failures. Project import and the short game-entry launch also passed. [View that successful run](https://github.com/palimpsestate/Vesperhold/actions/runs/50408746361).
+
+The sire-creation visibility and boon-cost regressions are covered by the current fix branch's updated UI and rules tests; see its latest GitHub Actions run before merging.
 
 This is automated headless/runtime validation. It does not replace a visual review of the interactive manor in a desktop Godot window.
 
