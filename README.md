@@ -64,7 +64,7 @@ Run both with `tools/run_tests.bat` on Windows, `tools/run_tests.ps1` in PowerSh
 
 A GitHub Actions workflow is included at `.github/workflows/godot-ci.yml`. It downloads the official Godot 4.8 stable Linux build and automatically runs both test suites on pushes and pull requests.
 
-This workspace did not have a Godot executable installed and could not fetch external binaries, so the GDScript suite was added but could not be executed locally. The sunlight rules were independently checked with six geometry tests; that validates the intended calculations, not Godot parsing or rendering. The GitHub Actions workflow provides an engine-backed test route.
+The assistant's local workspace did not have a Godot executable installed, so engine-backed validation was run through GitHub Actions instead. The Godot 4.8 headless run on commit `26afcaddd775b9aad7de042751831d7516b63f72` completed successfully: project import/resource parsing passed, all 14 sunlight assertions passed, and all 7 main-scene smoke assertions passed (21 checks total, 0 failures). See the [successful CI run](https://github.com/palimpsestate/Vesperhold/actions/runs/50405676882).
 
 ## Current prototype boundaries
 
