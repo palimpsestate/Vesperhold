@@ -39,7 +39,7 @@ var exposed_cells: Array[Vector2i] = []
 var sun_direction: Vector2 = Vector2.RIGHT
 var daylight_strength: float = 0.0
 var last_sun_refresh_bucket: int = -1
-var player: CharacterBody2D
+var player: Variant
 var collision_root: Node2D
 var ui_refresh_accumulator: float = 0.0
 
@@ -221,8 +221,6 @@ func _rebuild_wall_collisions() -> void:
 		collision_root.queue_free()
 	collision_root = Node2D.new()
 	collision_root.name = "WallCollisions"
-	collision_root.collision_layer = 1
-	collision_root.collision_mask = 0
 	add_child(collision_root)
 	for cell in structures_layer.get_used_cells():
 		if structures_layer.get_cell_atlas_coords(cell).x != 3:
