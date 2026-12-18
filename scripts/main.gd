@@ -11,6 +11,7 @@ const BLOOD_CACHE_CELL := Vector2i(16, 14)
 const CRYPT_CELL := Vector2i(14, 13)
 const VAMPIRE_SCENE: PackedScene = preload("res://scenes/vampire_pawn.tscn")
 const SunlightModel = preload("res://scripts/sunlight_model.gd")
+const CameraController = preload("res://scripts/camera_controller.gd")
 
 @onready var ground_layer: TileMapLayer = $Ground
 @onready var floors_layer: TileMapLayer = $Floors
@@ -33,7 +34,7 @@ var selected_cell: Vector2i = Vector2i(-1, -1)
 var show_sun_overlay: bool = true
 var show_roofs: bool = false
 var show_grid: bool = true
-var is_panning: bool = false
+var camera_controller = CameraController.new()
 
 var exposed_cells: Array[Vector2i] = []
 var sun_direction: Vector2 = Vector2.RIGHT
@@ -59,6 +60,7 @@ var speed_button: Button
 var sun_button: Button
 var roof_button: Button
 var grid_button: Button
+var camera_button: Button
 var tool_buttons: Dictionary = {}
 
 func _ready() -> void:
@@ -68,13 +70,16 @@ func _ready() -> void:
 	_rebuild_wall_collisions()
 	_spawn_founding_vampire()
 	_build_interface()
-	camera.position = Vector2(MAP_SIZE.x * TILE_SIZE.x * 0.5, MAP_SIZE.y * TILE_SIZE.y * 0.5)
+	camera.global_position = player.global_position
+	camera_controller.set_follow_enabled(camera, player.global_position, true)
 	_update_environment(true)
 	_update_selection_details()
 	_update_vampire_ui()
 	_set_tool("select")
 
 func _process(delta: float) -> void:
+	if player != null:
+		camera_controller.update(camera, player.global_position)
 	ui_refresh_accumulator += delta
 	if not is_paused:
 		var time_rate := 15.0 if player != null and player.is_resting else game_minutes_per_real_second
@@ -125,13 +130,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
 			_zoom_camera(1.0 / 1.12)
 			get_viewport().set_input_as_handled()
-		elif event.button_index == MOUSE_BUTTON_MIDDLE:
-			is_panning = event.pressed
+		elif event.button_index == MOUSE_BUTTON_MIDDLE or event.button_index == MOUSE_BUTTON_RIGHT:
+			if event.pressed:
+				camera_controller.begin_pan()
+			else:
+				camera_controller.end_pan()
+			_update_camera_button()
 			get_viewport().set_input_as_handled()
 		elif event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 			_handle_map_click(get_global_mouse_position())
 			get_viewport().set_input_as_handled()
-	elif event is InputEventMouseMotion and is_panning:
+	elif event is InputEventMouseMotion and camera_controller.is_panning:
 		camera.position -= event.relative / camera.zoom.x
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo:
@@ -149,6 +158,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_E: _interact_feed()
 			KEY_T: _toggle_rest()
 			KEY_Q: _use_bloodline_power()
+			KEY_F: _toggle_camera_follow()
 			KEY_ESCAPE: _set_tool("select")
 
 func _build_runtime_tileset() -> void:
@@ -286,6 +296,8 @@ func _build_interface() -> void:
 	roof_button = _make_button(top_row, "Roofs: CUTAWAY", _toggle_roofs)
 	roof_button.toggle_mode = true
 	roof_button.button_pressed = false
+	camera_button = _make_button(top_row, "Camera: Follow", _toggle_camera_follow)
+	camera_button.custom_minimum_size.x = 118
 
 	var left_panel := _make_panel()
 	left_panel.anchor_left = 0.0
@@ -383,7 +395,7 @@ func _build_interface() -> void:
 	grid_button.toggle_mode = true
 	grid_button.button_pressed = true
 	var help := Label.new()
-	help.text = "WASD / Arrows: move   ·   E: feed near blood vault   ·   T: rest in crypt   ·   Q: bloodline gift"
+	help.text = "WASD / Arrows: move   ·   MMB or RMB drag: pan   ·   F: follow / recenter   ·   Wheel: zoom   ·   E: feed   ·   T: rest   ·   Q: gift"
 	help.add_theme_font_size_override("font_size", 11)
 	help.add_theme_color_override("font_color", Color(0.64, 0.67, 0.73))
 	build_column.add_child(help)
@@ -535,6 +547,20 @@ func _power_display_name(power_key: String) -> String:
 		"eclipsed_vigil": "Long Vigil", "eclipsed_dawn": "Dawn-Treader", "eclipsed_stillness": "Stillness Beyond Sleep"
 	}
 	return str(names.get(power_key, "Unknown gift"))
+
+
+func _toggle_camera_follow() -> void:
+	if player == null:
+		return
+	camera_controller.toggle_follow(camera, player.global_position)
+	_update_camera_button()
+
+func _update_camera_button() -> void:
+	if camera_button == null:
+		return
+	camera_button.text = "Camera: Follow" if camera_controller.follow_enabled else "Camera: Free"
+	camera_button.tooltip_text = "Following the sire. Middle/right-drag to look around." if camera_controller.follow_enabled else "Free camera. Press F or click to recenter on the sire."
+
 
 func _zoom_camera(factor: float) -> void:
 	var new_zoom := clampf(camera.zoom.x * factor, 0.55, 2.4)
