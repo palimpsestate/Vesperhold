@@ -364,7 +364,7 @@ func _refresh_screen(_unused: Variant = null) -> void:
 	var bloodline_data: Dictionary = VampireRules.BLOODLINES[bloodline_name]
 	bloodline_description.text = str(bloodline_data["description"])
 	for stat_key in VampireRules.STAT_KEYS:
-		var final_value := VampireRules.calculate_final_attributes(bloodline_name, attributes, _selected_trait_array())[stat_key]
+		var final_value: int = int(VampireRules.calculate_final_attributes(bloodline_name, attributes, _selected_trait_array())[stat_key])
 		var base_value := int(attributes[stat_key])
 		var modifier := int(final_value) - base_value
 		var mod_text := "  (%+d)" % modifier if modifier != 0 else ""
