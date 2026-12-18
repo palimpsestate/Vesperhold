@@ -1,13 +1,17 @@
 ; Engine configuration file.
-; Vesperhold prototype - Godot 4.8 / GDScript
+; Vesperhold M2 founding vampire prototype - Godot 4.8 / GDScript
 
 config_version=5
 
 [application]
 
-config/name="Vesperhold - Prototype"
-run/main_scene="res://scenes/main.tscn"
+config/name="Vesperhold - Founding Blood"
+run/main_scene="res://scenes/character_creation.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
+
+[autoload]
+
+GameState="*res://scripts/game_state.gd"
 
 [display]
 

@@ -7,8 +7,10 @@ if "%GODOT_EXE%"=="" set "GODOT_EXE=godot"
 "%GODOT_EXE%" --headless --path "%PROJECT_ROOT%" --editor --quit
 if errorlevel 1 exit /b %ERRORLEVEL%
 
-"%GODOT_EXE%" --headless --path "%PROJECT_ROOT%" --script "res://tests/test_sunlight_model.gd"
-if errorlevel 1 exit /b %ERRORLEVEL%
+for %%T in (test_sunlight_model test_vampire_rules test_vampire_pawn test_camera_controller test_character_creation_smoke test_scene_smoke) do (
+  "%GODOT_EXE%" --headless --path "%PROJECT_ROOT%" --script "res://tests/%%T.gd"
+  if errorlevel 1 exit /b %ERRORLEVEL%
+)
 
-"%GODOT_EXE%" --headless --path "%PROJECT_ROOT%" --script "res://tests/test_scene_smoke.gd"
+"%GODOT_EXE%" --headless --path "%PROJECT_ROOT%" --quit-after 3
 exit /b %ERRORLEVEL%

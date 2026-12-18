@@ -2,6 +2,16 @@
 set -eu
 PROJECT_ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 GODOT_BIN="${GODOT_BIN:-godot}"
+
 "$GODOT_BIN" --headless --path "$PROJECT_ROOT" --editor --quit
-"$GODOT_BIN" --headless --path "$PROJECT_ROOT" --script res://tests/test_sunlight_model.gd
-"$GODOT_BIN" --headless --path "$PROJECT_ROOT" --script res://tests/test_scene_smoke.gd
+for test_name in \
+  test_sunlight_model \
+  test_vampire_rules \
+  test_vampire_pawn \
+  test_camera_controller \
+  test_character_creation_smoke \
+  test_scene_smoke
+do
+  "$GODOT_BIN" --headless --path "$PROJECT_ROOT" --script "res://tests/$test_name.gd"
+done
+"$GODOT_BIN" --headless --path "$PROJECT_ROOT" --quit-after 3
