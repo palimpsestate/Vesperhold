@@ -36,6 +36,9 @@ jobs:
       - name: Run vampire pawn behavior tests
         run: godot --headless --path . --script res://tests/test_vampire_pawn.gd
 
+      - name: Run camera follow and pan tests
+        run: godot --headless --path . --script res://tests/test_camera_controller.gd
+
       - name: Run character creation UI smoke test
         run: godot --headless --path . --script res://tests/test_character_creation_smoke.gd
 
