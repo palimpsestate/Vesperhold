@@ -89,27 +89,27 @@ const BLOODLINES: Dictionary = {
 
 const TRAITS: Dictionary = {
 	"iron_will": {
-		"name": "Iron Will", "kind": "boon", "cost": 2,
+		"name": "Iron Will", "kind": "boon", "cost": 1,
 		"description": "Will +1. Resists panic and mental pressure.",
 		"modifiers": {"will": 1}
 	},
 	"graceful_predator": {
-		"name": "Graceful Predator", "kind": "boon", "cost": 2,
+		"name": "Graceful Predator", "kind": "boon", "cost": 1,
 		"description": "Agility +1. Moves with preternatural precision.",
 		"modifiers": {"agility": 1}
 	},
 	"commanding_presence": {
-		"name": "Commanding Presence", "kind": "boon", "cost": 3,
+		"name": "Commanding Presence", "kind": "boon", "cost": 1,
 		"description": "Presence +1. Supports future enthrallment and authority checks.",
 		"modifiers": {"presence": 1}
 	},
 	"predator_constitution": {
-		"name": "Predator's Constitution", "kind": "boon", "cost": 3,
+		"name": "Predator's Constitution", "kind": "boon", "cost": 2,
 		"description": "Maximum health +20.",
 		"max_health_bonus": 20
 	},
 	"blood_reserve": {
-		"name": "Deep Blood Reserve", "kind": "boon", "cost": 2,
+		"name": "Deep Blood Reserve", "kind": "boon", "cost": 1,
 		"description": "Begin with 30 additional units of stored human blood.",
 		"blood_stock_bonus": 30
 	},
