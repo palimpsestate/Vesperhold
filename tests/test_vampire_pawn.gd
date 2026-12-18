@@ -56,8 +56,8 @@ func _test_eclipsed_suffers_less_sun_damage() -> void:
 	var eclipsed := _create_pawn("Eclipsed")
 	normal.advance_simulation(10, true, 1.0, true)
 	eclipsed.advance_simulation(10, true, 1.0, true)
-	var normal_damage := normal.max_health - normal.health
-	var eclipsed_damage := eclipsed.max_health - eclipsed.health
+	var normal_damage: float = normal.max_health - normal.health
+	var eclipsed_damage: float = eclipsed.max_health - eclipsed.health
 	_check(eclipsed_damage < normal_damage, "Eclipsed line takes less sunlight damage")
 	normal.queue_free()
 	eclipsed.queue_free()
