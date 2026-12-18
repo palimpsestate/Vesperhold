@@ -1,6 +1,6 @@
 # Vesperhold — Godot 4.8 Prototype
 
-A first runnable M0/M1 foundation for the Vesperhold gothic vampire colony simulation.
+A Godot 4.8 prototype for Vesperhold. M0/M1 provides the tile-based manor, construction, clock, and sunlight model; M2 adds sire creation and the first playable vampire survival loop.
 
 ## Requirements
 
@@ -35,7 +35,7 @@ The project uses a runtime-created `TileSet` and the bundled `assets/vesperhold_
 | `V` | Toggle sunlight overlay |
 | `R` | Toggle roof visibility (roof still protects from sunlight) |
 | `G` | Toggle grid |
-| `Esc` | Return to Select tool |
+| `Esc` | Return to Select tool |\n| `WASD` / Arrow keys | Move the founding vampire |\n| `E` | Feed from the sealed blood vault when nearby |\n| `T` | Rest in the founding crypt (auto-wakes at dusk) |\n| `Q` | Activate the current bloodline gift |
 
 The top bar also contains pause, speed, sunlight-overlay, and roof-visibility controls. The bottom bar contains the build tools.
 
@@ -66,9 +66,9 @@ A GitHub Actions workflow is included at `.github/workflows/godot-ci.yml`. It do
 
 The assistant's local workspace did not have a Godot executable installed, so engine-backed validation was run through GitHub Actions instead. The Godot 4.8 headless run on commit `26afcaddd775b9aad7de042751831d7516b63f72` completed successfully: project import/resource parsing passed, all 14 sunlight assertions passed, and all 7 main-scene smoke assertions passed (21 checks total, 0 failures). See the [successful CI run](https://github.com/palimpsestate/Vesperhold/actions/runs/50405676882).
 
-## Current prototype boundaries
+## M2: Founding vampire\n\n- Character-creation entry screen with sire name and Father/Mother presentation. The Dark Father/Mother drawback label follows the chosen presentation.\n- Five starting bloodlines: Ferox (bestial physical power), Sovereign (Presence and command), Sanguine (blood healing/manipulation), Veilborn (stealth and shadow-step), and Eclipsed (reduced blood needs, no sleep requirement, improved sunlight tolerance, weaker gifts).\n- Point-buy starts with 10 credits. Regular drawbacks can contribute up to 8 additional credits, for a standard ceiling of 18. Legendary Vampire is the only option that breaks this ceiling, adding 6 credits for a possible 24-point start; it also records three safe houses, high authority alertness, and unlocks a bloodline-specific unique gift. Region-scale investigations and safe-house travel are not implemented yet.\n- Boons spend credits; drawbacks earn credits. Implemented traits include Iron Will, Graceful Predator, Commanding Presence, Predator’s Constitution, Deep Blood Reserve, Restless Hunger, Sun-Frail, Sacred Aversion, Riverbound, Narrow Appetite, Dark Father/Mother, and Legendary Vampire. Traits whose associated future systems do not yet exist are preserved as profile data and described in the UI.\n- The sire's lifestyle is not player-assigned. M2 tracks the starting vampire and exposes their current stats and gifts; automated trait/ability evolution is reserved for a later progression milestone.\n- Playable vampire movement, health, hunger, stored human-blood supply, feeding, sunlight damage, crypt rest, and one active gift per bloodline.\n- Sanguine gifts consume stored blood; Veilborn gifts perform a collision-aware shadow-step; Sovereign and Ferox gifts provide temporary stat/movement effects; Eclipsed gifts provide weaker hunger/sunlight adaptations.\n\n## Current prototype boundaries
 
-This milestone is deliberately limited to the map/building/sunlight foundation. It does **not** yet implement vampire movement, vampire damage, human jobs, resource costs, wall construction time, room recognition, pathfinding, save/load, combat, running-water rules, or autonomous characters. Water in the demonstration map is visual only.
+M2 does **not** yet implement humans, enthrallment, combat, weapons/armor, feeding from living donors, vampire siring, child-vampire mechanics, dynasty succession, lifecycle-driven ability evolution, room recognition, construction resource costs, save/load, full running-water traversal rules, sacred-object effects, regional politics, the Legendary Vampire investigation, or safe-house travel. Some drawbacks preserve future-system flags but do not yet have an in-world effect. Water in the demonstration map is visual only. The vampire pawn currently uses a procedural placeholder sprite rather than final pixel-art character animation.
 
 The sunlight system is a top-down grid approximation. Roofs and walls cast finite, directional shadows (2 tiles at high sun, up to 8 tiles at low sun). This prevents a perimeter wall from making the entire enclosed footprint permanently shaded. It is not a physically accurate 2D lighting/shadow solution. A later milestone can add tile-specific wall/roof heights, windows, open/closed doors, and richer shadow geometry.
 
@@ -106,4 +106,4 @@ Vesperhold_Godot_Prototype/
 
 - The project targets Godot 4.8 and uses `TileMapLayer` rather than the deprecated `TileMap` node.
 - The four tilemap layers are intentionally separate so the later simulation can hide roofs, inspect room floors, and change structures independently.
-- `main.gd` currently owns the prototype clock and map interaction. As systems grow, split the clock, world map, construction, lighting, and UI into dedicated managers/resources.
+- `main.gd` currently owns the prototype clock, map interaction, and estate HUD. `vampire_rules.gd` contains sire creation data; `character_creation.gd` creates the profile; `vampire_pawn.gd` contains movement and survival behavior; `game_state.gd` passes the created profile into the estate scene.
