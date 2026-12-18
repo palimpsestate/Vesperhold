@@ -30,5 +30,14 @@ jobs:
       - name: Run sunlight unit tests
         run: godot --headless --path . --script res://tests/test_sunlight_model.gd
 
-      - name: Run main-scene smoke tests
+      - name: Run vampire creation rules tests
+        run: godot --headless --path . --script res://tests/test_vampire_rules.gd
+
+      - name: Run vampire pawn behavior tests
+        run: godot --headless --path . --script res://tests/test_vampire_pawn.gd
+
+      - name: Run character creation UI smoke test
+        run: godot --headless --path . --script res://tests/test_character_creation_smoke.gd
+
+      - name: Run main-scene integration tests
         run: godot --headless --path . --script res://tests/test_scene_smoke.gd
