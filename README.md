@@ -116,9 +116,7 @@ The GitHub Actions workflow downloads Godot 4.8 stable and runs:
 6. Estate scene resource test.
 7. A short headless launch of the configured game entry scene.
 
-**Verified M2 run:** the Godot 4.8 headless workflow completed successfully on commit `ac39f46c80f278693cabe274de066463217c49df`. It passed 56 assertions (14 sunlight, 20 creation rules, 11 vampire behavior, 4 creator UI, and 7 estate-scene resource checks), with zero failures. Project import and the short game-entry launch also passed. [View that successful run](https://github.com/palimpsestate/Vesperhold/actions/runs/50408746361).
-
-The sire-creation visibility and boon-cost regressions are covered by the current fix branch's updated UI and rules tests; see its latest GitHub Actions run before merging.
+**Verified M2 build and sire-creation fixes:** the Godot 4.8 headless workflow completed successfully on commit `1fa649d28a8f1cd1a5422be50f8f969e97cd3497`. It passed 67 assertions (14 sunlight, 28 creation rules, 11 vampire behavior, 7 creator UI, and 7 estate-scene resource checks), with zero failures. Project import and the short game-entry launch also passed. The creator UI test verifies the fixed Awaken action is visible and remains inside the viewport at compact window size. [View the successful run](https://github.com/palimpsestate/Vesperhold/actions/runs/50412073148).
 
 This is automated headless/runtime validation. It does not replace a visual review of the interactive manor in a desktop Godot window.
 
