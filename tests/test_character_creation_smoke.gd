@@ -23,7 +23,8 @@ func _run_test() -> void:
 	_check(awaken.visible and awaken.is_visible_in_tree(), "Awaken action is visible in the character creator")
 	var awaken_rect := awaken.get_global_rect()
 	_check(awaken_rect.size.y > 0.0 and awaken_rect.position.y >= 0.0, "Awaken button has a non-zero on-screen rectangle")
-	_check(awaken_rect.end.y <= float(root.size.y), "Awaken button remains above the bottom edge at 1124x612")
+	var viewport_bottom: float = get_viewport().get_visible_rect().end.y
+	_check(awaken_rect.end.y <= viewport_bottom, "Awaken button remains inside the visible stretched viewport at compact window size")
 	creator.queue_free()
 	await process_frame
 	print("\nCharacter creation UI tests: %d passed, %d failed" % [passed, failed])
