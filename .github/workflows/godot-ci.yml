@@ -39,5 +39,8 @@ jobs:
       - name: Run character creation UI smoke test
         run: godot --headless --path . --script res://tests/test_character_creation_smoke.gd
 
-      - name: Run main-scene integration tests
+      - name: Run estate scene resource tests
         run: godot --headless --path . --script res://tests/test_scene_smoke.gd
+
+      - name: Launch configured game entry scene
+        run: godot --headless --path . --quit-after 3
