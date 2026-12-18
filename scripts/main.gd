@@ -471,7 +471,7 @@ func _handle_map_click(world_position: Vector2) -> void:
 func _interact_feed() -> void:
 	if player == null or player.is_dead or player.is_resting:
 		return
-	var distance := player.global_position.distance_to(_cell_center(BLOOD_CACHE_CELL))
+	var distance: float = player.global_position.distance_to(_cell_center(BLOOD_CACHE_CELL))
 	if distance > 84.0:
 		player.last_message = "The sealed blood vault is in the western crypt wing."
 		return
@@ -485,7 +485,7 @@ func _toggle_rest() -> void:
 		player.end_rest()
 		_update_vampire_ui()
 		return
-	var distance := player.global_position.distance_to(_cell_center(CRYPT_CELL))
+	var distance: float = player.global_position.distance_to(_cell_center(CRYPT_CELL))
 	if distance > 54.0:
 		player.last_message = "You must return to your founding crypt before resting."
 		_update_vampire_ui()
@@ -516,8 +516,8 @@ func _update_vampire_ui() -> void:
 	var power_name := _power_display_name(str(player.power_key))
 	var cooldown_text := "Ready" if player.power_cooldown_minutes <= 0.0 else "%d min" % ceili(player.power_cooldown_minutes)
 	power_label.text = "Q · %s\nGift: %s" % [power_name, cooldown_text]
-	var hunger_state := player.get_current_hunger_label()
-	var status := hunger_state
+	var hunger_state: String = player.get_current_hunger_label()
+	var status: String = hunger_state
 	if player.is_resting:
 		status = "RESTING"
 	elif player.is_dead:
