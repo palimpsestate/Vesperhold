@@ -168,11 +168,14 @@ func _perform_awakening() -> Dictionary:
 
 	var preferred_stats: Array = GROWTH_STAT_PREFERENCES.get(dominant_affinity, ["will"])
 	var selected_stat := ""
+	var lowest_growth_count := 2147483647
 	for candidate in preferred_stats:
 		var candidate_key := str(candidate)
-		if int(attributes.get(candidate_key, 4)) < ATTRIBUTE_GROWTH_CAP:
+		var current_value := int(attributes.get(candidate_key, 4))
+		var growth_count := int(growth_counts.get(candidate_key, 0))
+		if current_value < ATTRIBUTE_GROWTH_CAP and growth_count < lowest_growth_count:
 			selected_stat = candidate_key
-			break
+			lowest_growth_count = growth_count
 	if selected_stat.is_empty():
 		for candidate in ["might", "agility", "endurance", "presence", "will", "stealth"]:
 			if int(attributes.get(candidate, 4)) < ATTRIBUTE_GROWTH_CAP:
@@ -230,12 +233,8 @@ func get_awakening_label() -> String:
 
 func get_lifestyle_forecast() -> String:
 	var sorted_affinities: Array[String] = []
-	var best_score := 0
 	for key in ["ferocity", "resilience", "dominion", "bloodcraft", "shadow", "adaptation", "predation"]:
-		var score := int(affinities.get(key, 0))
-		if score > best_score:
-			best_score = score
-		if score > 0:
+		if int(affinities.get(key, 0)) > 0:
 			sorted_affinities.append(key)
 	if sorted_affinities.is_empty():
 		return "Your nature is still taking shape."
