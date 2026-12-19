@@ -123,7 +123,7 @@ func _process(delta: float) -> void:
 						minutes_to_advance,
 						game_minute,
 						player.global_position,
-						int(player.attributes.get("stealth", 4)),
+						player.get_effective_stealth(),
 						daylight_strength >= 0.06
 					)
 				if player.is_resting and _is_night():
@@ -611,13 +611,16 @@ func _update_villager_details() -> void:
 		return
 	info_title_label.text = "VILLAGER · %s" % str(person.get("occupation", "Peasant")).to_upper()
 	var household := str(person.get("household", "Unknown"))
+	var duty_text := ""
+	if bool(person.get("enthralled", false)):
+		duty_text = "\nCoven duty: %s" % str(SettlementModel.DUTY_NAMES.get(str(person.get("duty", "household")), "Household"))
 	var bond_mean := SettlementModel.get_household_bond_mean(person)
 	selected_label.text = "%s\nHousehold: %s\nRoutine: %s\nHousehold bonds: %d/100" % [
 		str(person.get("name", "Unknown")),
 		household,
 		str(person.get("routine_state", "home")).capitalize(),
 		roundi(bond_mean)
-	]
+	] + duty_text
 	status_label.text = "To the sire — %s\nTrust %d · Fear %d · Suspicion %d · Loyalty %d\nNeeds — Hunger %d · Fatigue %d · Morale %d\n%s" % [
 		SettlementModel.get_relationship_description(person),
 		roundi(float(person.get("trust", 0.0))),
@@ -664,6 +667,7 @@ func _perform_villager_action(action: String) -> void:
 		return
 	var current_attributes: Dictionary = player.attributes.duplicate(true)
 	current_attributes["presence"] = player.get_effective_presence()
+	current_attributes["stealth"] = player.get_effective_stealth()
 	var result: Dictionary = settlement.call("perform_social_action", selected_villager, action, current_attributes, estate_silver)
 	if bool(result.get("success", false)):
 		estate_silver -= int(result.get("cost", 0))
@@ -852,7 +856,18 @@ func _update_vampire_ui() -> void:
 	var cooldown_text := "Ready" if player.power_cooldown_minutes <= 0.0 else "%d min" % ceili(player.power_cooldown_minutes)
 	power_label.text = "Q · %s\nGift: %s  ·  C: cycle" % [power_name, cooldown_text]
 	power_label.tooltip_text = _get_power_description(str(player.power_key))
-	silver_label.text = "Silver: %d" % estate_silver
+	var settlement_summary: Dictionary = settlement.call("get_population_summary") if settlement != null else {}
+	silver_label.text = "Silver: %d · Residents: %d · Bound: %d" % [
+		estate_silver,
+		int(settlement_summary.get("population", 0)),
+		int(settlement_summary.get("enthralled", 0))
+	]
+	silver_label.tooltip_text = "Village: %d residents · %d enthralled · %d fearful · %d suspicious" % [
+		int(settlement_summary.get("population", 0)),
+		int(settlement_summary.get("enthralled", 0)),
+		int(settlement_summary.get("fearful", 0)),
+		int(settlement_summary.get("suspicious", 0))
+	]
 	var hunger_state: String = player.get_current_hunger_label()
 	var status: String = hunger_state
 	if player.is_resting:
