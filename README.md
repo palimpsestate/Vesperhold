@@ -186,7 +186,7 @@ The GitHub Actions workflow downloads Godot 4.8 stable and runs:
 11. Estate scene resource test.
 12. A short headless launch of the configured game entry scene.
 
-**Verified M4 build:** the Godot 4.8 headless workflow completed successfully on code commit `a8109b7915fe6394adb976097263502df86f91fd`. It passed **202 assertions with zero failures**: 14 sunlight, 28 vampire creation, 24 lifestyle progression, 43 settlement/social simulation, 43 Codex, 28 vampire behavior, 8 camera, 7 creator UI, and 7 estate-scene checks. Project import and the short game-entry launch also passed. [View the successful run](https://github.com/palimpsestate/Vesperhold/actions/runs/50444048763).
+**Verified M4 branch head:** the Godot 4.8 headless workflow completed successfully on commit `5889851e849e7f3a114c04c239281f81f0727d05`. It passed **210 assertions with zero failures**: 14 sunlight, 28 vampire creation, 24 lifestyle progression, 43 settlement/social simulation, 43 Codex content, 8 scrollable Codex UI, 28 vampire behavior, 8 camera, 7 creator UI, and 7 estate-scene checks. Project import and the short game-entry launch also passed. [View the successful run](https://github.com/palimpsestate/Vesperhold/actions/runs/50444288960).
 
 This is automated headless/runtime validation. It does not replace a visual review of the interactive manor in a desktop Godot window.
 
