@@ -7,6 +7,8 @@ const SUN_DAMAGE_PER_GAME_MINUTE: float = 0.72
 const STARVATION_DAMAGE_PER_GAME_MINUTE: float = 0.18
 const FEED_BLOOD_COST: int = 25
 const FEED_HUNGER_REDUCTION: float = 48.0
+const NIGHT_TRAVEL_DISTANCE_FOR_PRACTICE: float = 384.0
+const LifestyleProgression = preload("res://scripts/lifestyle_progression.gd")
 
 var profile: Dictionary = {}
 var sire_name: String = "Aldric Vesper"
@@ -35,6 +37,10 @@ var move_speed_multiplier: float = 1.0
 var presence_bonus: int = 0
 var solar_ward_multiplier: float = 1.0
 var hunger_suppression: float = 1.0
+var lifestyle = LifestyleProgression.new()
+var is_night_time: bool = false
+var nocturnal_distance: float = 0.0
+var sunlight_training_minutes: float = 0.0
 
 func _ready() -> void:
 	collision_layer = 2
@@ -56,6 +62,13 @@ func configure(new_profile: Dictionary) -> void:
 	power_key = str(profile.get("power_key", ""))
 	is_legendary = bool(profile.get("is_legendary", false))
 	starting_alertness = int(profile.get("starting_alertness", 0))
+	lifestyle = LifestyleProgression.new()
+	lifestyle.configure(
+		bloodline,
+		attributes,
+		power_key,
+		str(profile.get("normal_power_key", ""))
+	)
 	queue_redraw()
 
 func _physics_process(_delta: float) -> void:
@@ -75,7 +88,16 @@ func _physics_process(_delta: float) -> void:
 	elif hunger >= 70.0:
 		hunger_penalty = 0.82
 	velocity = input_vector.normalized() * MOVE_SPEED_BASE * (1.0 + float(agility - 4) * 0.055) * hunger_penalty * move_speed_multiplier
+	var position_before_move := global_position
 	move_and_slide()
+	if is_night_time and input_vector.length_squared() > 0.01:
+		nocturnal_distance += position_before_move.distance_to(global_position)
+		while nocturnal_distance >= NIGHT_TRAVEL_DISTANCE_FOR_PRACTICE:
+			nocturnal_distance -= NIGHT_TRAVEL_DISTANCE_FOR_PRACTICE
+			_record_lifestyle_action("night_travel")
+
+func set_world_time_is_night(is_night: bool) -> void:
+	is_night_time = is_night
 
 func advance_simulation(game_minutes: int, is_sun_exposed: bool, daylight_strength: float, is_daylight: bool) -> void:
 	if is_dead or game_minutes <= 0:
@@ -98,6 +120,10 @@ func advance_simulation(game_minutes: int, is_sun_exposed: bool, daylight_streng
 		var solar_damage := minutes * SUN_DAMAGE_PER_GAME_MINUTE * sunlight_multiplier * solar_ward_multiplier
 		health -= solar_damage
 		last_message = "Sunlight burns you for %.1f health." % solar_damage
+		sunlight_training_minutes += minutes
+		while sunlight_training_minutes >= 60.0:
+			sunlight_training_minutes -= 60.0
+			_record_lifestyle_action("sunlight_survival")
 		if health <= 0.0:
 			_die("Consumed by sunlight")
 
@@ -121,6 +147,7 @@ func feed_from_stored_blood() -> bool:
 	blood_stock -= FEED_BLOOD_COST
 	hunger = maxf(0.0, hunger - FEED_HUNGER_REDUCTION)
 	last_message = "You drink from the sealed human-blood reserve. Hunger recedes."
+	_record_lifestyle_action("feed")
 	return true
 
 func begin_rest() -> bool:
@@ -128,6 +155,7 @@ func begin_rest() -> bool:
 		return false
 	is_resting = true
 	last_message = "You withdraw into the crypt. Time passes quickly as you rest."
+	_record_lifestyle_action("crypt_rest")
 	return true
 
 func end_rest() -> void:
@@ -201,7 +229,43 @@ func activate_power() -> bool:
 			return false
 
 	power_cooldown_minutes = 90.0
+	_record_lifestyle_action("power_use", power_key)
 	return true
+
+func cycle_bloodline_power() -> String:
+	power_key = lifestyle.cycle_active_power()
+	profile["power_key"] = power_key
+	last_message = "You attune yourself to %s." % _power_display_name_for_pawn(power_key)
+	return power_key
+
+func get_lifestyle_summary() -> Dictionary:
+	return lifestyle.get_public_summary()
+
+func _record_lifestyle_action(action: String, detail: String = "") -> void:
+	var old_endurance := int(attributes.get("endurance", 4))
+	var events: Array[Dictionary] = lifestyle.record_action(action, detail)
+	attributes = lifestyle.attributes.duplicate(true)
+	for event in events:
+		if str(event.get("type", "")) == "awakening":
+			var stat_key := str(event.get("stat", ""))
+			if stat_key == "endurance":
+				max_health += 10.0
+				health = minf(max_health, health + 10.0)
+			elif not stat_key.is_empty():
+				last_message = "Your bloodline awakens. %s has increased." % stat_key.capitalize()
+		elif str(event.get("type", "")) == "power":
+			last_message = "A new bloodline gift awakens: %s." % str(event.get("name", "Unknown gift"))
+	profile["attributes"] = attributes.duplicate(true)
+	profile["max_health"] = max_health
+	profile["health"] = health
+	profile["power_key"] = power_key
+	profile["progression"] = lifestyle.get_public_summary()
+	if int(attributes.get("endurance", 4)) > old_endurance:
+		profile["max_health"] = max_health
+	queue_redraw()
+
+func _power_display_name_for_pawn(key: String) -> String:
+	return str(LifestyleProgression.POWER_DISPLAY_NAMES.get(key, key))
 
 func get_effective_presence() -> int:
 	return int(attributes.get("presence", 4)) + presence_bonus

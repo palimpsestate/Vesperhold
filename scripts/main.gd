@@ -55,6 +55,9 @@ var health_bar: ProgressBar
 var hunger_bar: ProgressBar
 var blood_label: Label
 var power_label: Label
+var lifestyle_label: Label
+var attributes_label: Label
+var chronicle_label: Label
 var pause_button: Button
 var speed_button: Button
 var sun_button: Button
@@ -73,6 +76,7 @@ func _ready() -> void:
 	camera.global_position = player.global_position
 	camera_controller.set_follow_enabled(camera, player.global_position, true)
 	_update_environment(true)
+	player.set_world_time_is_night(_is_night())
 	_update_selection_details()
 	_update_vampire_ui()
 	_set_tool("select")
@@ -158,6 +162,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_E: _interact_feed()
 			KEY_T: _toggle_rest()
 			KEY_Q: _use_bloodline_power()
+			KEY_C: _cycle_bloodline_power()
 			KEY_F: _toggle_camera_follow()
 			KEY_ESCAPE: _set_tool("select")
 
@@ -334,6 +339,40 @@ func _build_interface() -> void:
 	message_label.add_theme_color_override("font_color", Color(0.91, 0.76, 0.53))
 	left_column.add_child(message_label)
 
+	# A compact chronicle shows broad tendencies and actual transformations,
+	# but never exposes exact affinity scores or the next scheduled gain.
+	var legacy_panel := _make_panel()
+	legacy_panel.anchor_left = 0.0
+	legacy_panel.anchor_right = 0.0
+	legacy_panel.anchor_top = 0.0
+	legacy_panel.anchor_bottom = 0.0
+	legacy_panel.offset_left = 12
+	legacy_panel.offset_right = 265
+	legacy_panel.offset_top = 366
+	legacy_panel.offset_bottom = 540
+	ui.add_child(legacy_panel)
+	var legacy_column := VBoxContainer.new()
+	legacy_column.add_theme_constant_override("separation", 4)
+	legacy_panel.add_child(legacy_column)
+	var legacy_title := Label.new()
+	legacy_title.text = "THE SHAPING OF BLOOD"
+	legacy_title.add_theme_color_override("font_color", Color(0.88, 0.73, 0.58))
+	legacy_title.add_theme_font_size_override("font_size", 13)
+	legacy_column.add_child(legacy_title)
+	lifestyle_label = Label.new()
+	lifestyle_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lifestyle_label.add_theme_color_override("font_color", Color(0.78, 0.79, 0.85))
+	legacy_column.add_child(lifestyle_label)
+	attributes_label = Label.new()
+	attributes_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	attributes_label.add_theme_font_size_override("font_size", 11)
+	attributes_label.add_theme_color_override("font_color", Color(0.65, 0.70, 0.78))
+	legacy_column.add_child(attributes_label)
+	chronicle_label = Label.new()
+	chronicle_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	chronicle_label.add_theme_color_override("font_color", Color(0.91, 0.76, 0.53))
+	legacy_column.add_child(chronicle_label)
+
 	var info_panel := _make_panel()
 	info_panel.anchor_left = 1.0
 	info_panel.anchor_right = 1.0
@@ -395,7 +434,7 @@ func _build_interface() -> void:
 	grid_button.toggle_mode = true
 	grid_button.button_pressed = true
 	var help := Label.new()
-	help.text = "WASD / Arrows: move   ·   MMB or RMB drag: pan   ·   F: follow / recenter   ·   Wheel: zoom   ·   E: feed   ·   T: rest   ·   Q: gift"
+	help.text = "WASD / Arrows: move   ·   C: cycle learned gifts   ·   Q: use gift   ·   MMB/RMB drag: pan   ·   F: recenter   ·   E: feed   ·   T: rest"
 	help.add_theme_font_size_override("font_size", 11)
 	help.add_theme_color_override("font_color", Color(0.64, 0.67, 0.73))
 	build_column.add_child(help)
@@ -507,6 +546,14 @@ func _toggle_rest() -> void:
 		player.last_message = "The Eclipsed do not need sleep, but may enter voluntary crypt-rest to recover."
 	_update_vampire_ui()
 
+
+func _cycle_bloodline_power() -> void:
+	if player == null:
+		return
+	player.cycle_bloodline_power()
+	_update_vampire_ui()
+
+
 func _use_bloodline_power() -> void:
 	if player != null:
 		player.activate_power()
@@ -527,7 +574,7 @@ func _update_vampire_ui() -> void:
 	blood_label.text = "Stored human blood: %d" % player.blood_stock
 	var power_name := _power_display_name(str(player.power_key))
 	var cooldown_text := "Ready" if player.power_cooldown_minutes <= 0.0 else "%d min" % ceili(player.power_cooldown_minutes)
-	power_label.text = "Q · %s\nGift: %s" % [power_name, cooldown_text]
+	power_label.text = "Q · %s\nGift: %s  ·  C: cycle" % [power_name, cooldown_text]
 	var hunger_state: String = player.get_current_hunger_label()
 	var status: String = hunger_state
 	if player.is_resting:
@@ -537,6 +584,25 @@ func _update_vampire_ui() -> void:
 	message_label.text = "%s\n%s" % [status, player.last_message]
 	if player.is_legendary:
 		message_label.text += "\nAUTHORITY ALERT: HIGH · Safe houses: %d" % int(player.profile.get("safe_house_count", 3))
+
+	var progression: Dictionary = player.get_lifestyle_summary()
+	lifestyle_label.text = "%s\n%s" % [
+		str(progression.get("awakening", "Unawakened")),
+		str(progression.get("forecast", "Your nature is still taking shape."))
+	]
+	var stats: Dictionary = player.attributes
+	attributes_label.text = "MIG %d · AGI %d · END %d\nPRE %d · WILL %d · STL %d" % [
+		int(stats.get("might", 4)),
+		int(stats.get("agility", 4)),
+		int(stats.get("endurance", 4)),
+		int(stats.get("presence", 4)),
+		int(stats.get("will", 4)),
+		int(stats.get("stealth", 4))
+	]
+	chronicle_label.text = str(progression.get("latest_transformation", "Your bloodline has not yet changed."))
+	var latest_unlock := str(progression.get("latest_unlock", ""))
+	if not latest_unlock.is_empty():
+		chronicle_label.text += "\nNew gift: %s" % latest_unlock
 
 func _power_display_name(power_key: String) -> String:
 	var names := {
@@ -632,6 +698,8 @@ func _update_environment(force_sun_refresh: bool) -> void:
 	var night_tint := Color(0.20, 0.23, 0.34, 1.0)
 	var day_tint := Color(0.98, 0.91, 0.77, 1.0)
 	canvas_modulate.color = night_tint.lerp(day_tint, clampf(daylight_strength * 0.92 + 0.08, 0.0, 1.0))
+	if player != null:
+		player.set_world_time_is_night(_is_night())
 	if force_sun_refresh or floori(float(game_minute) / 5.0) != last_sun_refresh_bucket:
 		_recalculate_exposed_cells()
 		last_sun_refresh_bucket = floori(float(game_minute) / 5.0)

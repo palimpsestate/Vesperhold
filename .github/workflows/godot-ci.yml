@@ -33,6 +33,9 @@ jobs:
       - name: Run vampire creation rules tests
         run: godot --headless --path . --script res://tests/test_vampire_rules.gd
 
+      - name: Run lifestyle progression tests
+        run: godot --headless --path . --script res://tests/test_lifestyle_progression.gd
+
       - name: Run vampire pawn behavior tests
         run: godot --headless --path . --script res://tests/test_vampire_pawn.gd
 

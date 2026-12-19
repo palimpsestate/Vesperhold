@@ -14,6 +14,8 @@ func _initialize() -> void:
 	_test_eclipsed_suffers_less_sun_damage()
 	_test_crypt_rest_recovers_health()
 	_test_sanguine_power_consumes_blood_and_heals()
+	_test_feeding_records_lifestyle()
+	_test_power_use_drives_growth_and_unlocks()
 	print("\nVampire pawn tests: %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
 
@@ -80,6 +82,26 @@ func _test_sanguine_power_consumes_blood_and_heals() -> void:
 	_check(result, "Sanguine can activate Blood Mend")
 	_check(pawn.health > before_health, "Blood Mend restores health")
 	_check(pawn.blood_stock == before_blood - 15, "Blood Mend consumes stored blood")
+	pawn.queue_free()
+
+func _test_feeding_records_lifestyle() -> void:
+	var pawn := _create_pawn("Sovereign")
+	pawn.hunger = 70.0
+	_check(pawn.feed_from_stored_blood(), "feeding action succeeds for lifestyle tracking")
+	_check(int(pawn.lifestyle.affinities["predation"]) == 1, "feeding contributes to predatory lifestyle")
+	pawn.queue_free()
+
+func _test_power_use_drives_growth_and_unlocks() -> void:
+	var pawn := _create_pawn("Sanguine")
+	var starting_will: int = int(pawn.attributes["will"])
+	for use_index in range(3):
+		if use_index > 0:
+			pawn.advance_simulation(90, false, 0.0, false)
+		_check(pawn.activate_power(), "Sanguine power activation records a lived behavior")
+	_check(pawn.lifestyle.unlocked_powers.has("sanguine_tide"), "bloodcraft practice unlocks Blood Tide automatically")
+	_check(pawn.lifestyle.awakening_count == 1, "repeated bloodcraft practice triggers an awakening")
+	_check(int(pawn.attributes["will"]) > starting_will, "the Sanguine sire automatically gains Will from bloodcraft")
+	_check(pawn.cycle_bloodline_power() == "sanguine_tide", "newly earned power can be cycled into active use")
 	pawn.queue_free()
 
 func _create_pawn(bloodline: String) -> CharacterBody2D:
