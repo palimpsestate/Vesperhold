@@ -42,6 +42,9 @@ jobs:
       - name: Run vampire codex tests
         run: godot --headless --path . --script res://tests/test_vampire_codex.gd
 
+      - name: Run scrollable Codex UI smoke test
+        run: godot --headless --path . --script res://tests/test_codex_ui_smoke.gd
+
       - name: Run vampire pawn behavior tests
         run: godot --headless --path . --script res://tests/test_vampire_pawn.gd
 
