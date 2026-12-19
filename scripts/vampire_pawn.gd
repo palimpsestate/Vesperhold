@@ -35,6 +35,8 @@ var power_cooldown_minutes: float = 0.0
 var facing: Vector2 = Vector2.DOWN
 var move_speed_multiplier: float = 1.0
 var presence_bonus: int = 0
+var endurance_bonus: int = 0
+var stealth_bonus: int = 0
 var solar_ward_multiplier: float = 1.0
 var hunger_suppression: float = 1.0
 var lifestyle = LifestyleProgression.new()
@@ -273,6 +275,12 @@ func _power_display_name_for_pawn(key: String) -> String:
 func get_effective_presence() -> int:
 	return int(attributes.get("presence", 4)) + presence_bonus
 
+func get_effective_endurance() -> int:
+	return int(attributes.get("endurance", 4)) + endurance_bonus
+
+func get_effective_stealth() -> int:
+	return int(attributes.get("stealth", 4)) + stealth_bonus
+
 func get_current_hunger_label() -> String:
 	if hunger < 25.0:
 		return "Sated"
@@ -293,16 +301,26 @@ func _start_buff(kind: String, strength: float, duration_minutes: float) -> void
 		move_speed_multiplier = strength
 	elif kind == "presence":
 		presence_bonus = int(strength)
+	elif kind == "endurance":
+		endurance_bonus = int(strength)
+		max_health += float(endurance_bonus * 10)
+	elif kind == "stealth":
+		stealth_bonus = int(strength)
 	elif kind == "solar":
 		solar_ward_multiplier = strength
 	elif kind == "hunger":
 		hunger_suppression = strength
 
 func _clear_buff() -> void:
+	if active_buff_kind == "endurance" and endurance_bonus > 0:
+		max_health = maxf(1.0, max_health - float(endurance_bonus * 10))
+		health = minf(health, max_health)
 	active_buff_kind = ""
 	active_buff_strength = 0.0
 	move_speed_multiplier = 1.0
 	presence_bonus = 0
+	endurance_bonus = 0
+	stealth_bonus = 0
 	solar_ward_multiplier = 1.0
 	hunger_suppression = 1.0
 
