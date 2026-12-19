@@ -41,7 +41,6 @@ func advance_simulation(minutes: int, game_minute: int, vampire_position: Vector
 		var actor_position: Vector2 = actors[index].global_position
 		if actor_position.distance_to(vampire_position) <= 160.0:
 			SettlementModel.observe_vampire(person, daylight, vampire_stealth, minutes)
-		social_minute_accumulator += 0 # single shared accumulator advanced below
 	social_minute_accumulator += minutes
 	while social_minute_accumulator >= 60:
 		social_minute_accumulator -= 60
@@ -78,26 +77,26 @@ func perform_social_action(actor: Node2D, action: String, vampire_attributes: Di
 		"bribe":
 			return SettlementModel.apply_bribe(person, silver)
 		"intimidate":
-			var result := SettlementModel.apply_intimidation(
+			var intimidation_result := SettlementModel.apply_intimidation(
 				person,
 				int(vampire_attributes.get("presence", 4)),
 				int(vampire_attributes.get("might", 4))
 			)
-			result["cost"] = 0
-			return result
+			intimidation_result["cost"] = 0
+			return intimidation_result
 		"enthrall":
 			var rng := RandomNumberGenerator.new()
 			rng.randomize()
 			var roll := rng.randf_range(-8.0, 8.0)
-			var result := SettlementModel.apply_enthrall(
+			var enthrall_result := SettlementModel.apply_enthrall(
 				person,
 				int(vampire_attributes.get("presence", 4)),
 				int(vampire_attributes.get("will", 4)),
 				int(vampire_attributes.get("stealth", 4)),
 				roll
 			)
-			result["cost"] = 0
-			return result
+			enthrall_result["cost"] = 0
+			return enthrall_result
 	return {"success": false, "message": "Unknown social action.", "cost": 0}
 
 func assign_servant_duty(actor: Node2D, duty: String) -> bool:
@@ -106,9 +105,7 @@ func assign_servant_duty(actor: Node2D, duty: String) -> bool:
 		return false
 	var success := SettlementModel.assign_duty(person, duty)
 	if success:
-		var hour := last_hour
-		var index := actors.find(actor)
-		actor.call("refresh_routine", hour)
+		actor.call("refresh_routine", last_hour)
 	return success
 
 func get_population_summary() -> Dictionary:
