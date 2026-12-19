@@ -8,6 +8,12 @@ var passed: int = 0
 var failed: int = 0
 
 func _initialize() -> void:
+	call_deferred("_run_tests")
+
+func _run_tests() -> void:
+	# Physics queries such as CharacterBody2D.test_move require the test pawn
+	# to have entered the SceneTree before the behavior test invokes them.
+	await process_frame
 	_test_feeding_consumes_stored_blood()
 	_test_empty_blood_stock_blocks_feeding()
 	_test_sunlight_damages_vampire()
@@ -16,6 +22,8 @@ func _initialize() -> void:
 	_test_sanguine_power_consumes_blood_and_heals()
 	_test_feeding_records_lifestyle()
 	_test_power_use_drives_growth_and_unlocks()
+	_test_ironhide_endurance_buff_matches_codex()
+	_test_wraith_form_stealth_buff_matches_codex()
 	print("\nVampire pawn tests: %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
 
@@ -102,6 +110,32 @@ func _test_power_use_drives_growth_and_unlocks() -> void:
 	_check(pawn.lifestyle.awakening_count == 1, "repeated bloodcraft practice triggers an awakening")
 	_check(int(pawn.attributes["will"]) > starting_will, "the Sanguine sire automatically gains Will from bloodcraft")
 	_check(pawn.cycle_bloodline_power() == "sanguine_tide", "newly earned power can be cycled into active use")
+	pawn.queue_free()
+
+
+func _test_ironhide_endurance_buff_matches_codex() -> void:
+	var pawn := _create_pawn("Ferox")
+	pawn.power_key = "ferox_ironhide"
+	var starting_max_health: float = pawn.max_health
+	var starting_endurance: int = pawn.get_effective_endurance()
+	_check(pawn.activate_power(), "Ironhide activates successfully")
+	_check(pawn.get_effective_endurance() == starting_endurance + 3, "Ironhide grants +3 effective Endurance")
+	_check(pawn.max_health == starting_max_health + 30.0, "Ironhide adds 30 maximum health while active")
+	pawn.advance_simulation(90, false, 0.0, false)
+	_check(pawn.max_health == starting_max_health, "Ironhide maximum-health bonus expires after 90 in-game minutes")
+	_check(pawn.get_effective_endurance() == starting_endurance, "Ironhide Endurance bonus expires with its duration")
+	pawn.queue_free()
+
+func _test_wraith_form_stealth_buff_matches_codex() -> void:
+	var pawn := _create_pawn("Veilborn")
+	pawn.power_key = "veil_wraith"
+	pawn.facing = Vector2.RIGHT
+	var starting_stealth: int = pawn.get_effective_stealth()
+	var result: bool = pawn.activate_power()
+	_check(result, "Wraith Form activates successfully")
+	_check(pawn.get_effective_stealth() == starting_stealth + 5, "Wraith Form grants +5 effective Stealth")
+	pawn.advance_simulation(60, false, 0.0, false)
+	_check(pawn.get_effective_stealth() == starting_stealth, "Wraith Form Stealth bonus expires after 60 in-game minutes")
 	pawn.queue_free()
 
 func _create_pawn(bloodline: String) -> CharacterBody2D:

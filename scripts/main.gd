@@ -12,6 +12,9 @@ const CRYPT_CELL := Vector2i(14, 13)
 const VAMPIRE_SCENE: PackedScene = preload("res://scenes/vampire_pawn.tscn")
 const SunlightModel = preload("res://scripts/sunlight_model.gd")
 const CameraController = preload("res://scripts/camera_controller.gd")
+const SettlementManagerScript = preload("res://scripts/settlement_manager.gd")
+const SettlementModel = preload("res://scripts/settlement_model.gd")
+const VampireCodex = preload("res://scripts/vampire_codex.gd")
 
 @onready var ground_layer: TileMapLayer = $Ground
 @onready var floors_layer: TileMapLayer = $Floors
@@ -35,6 +38,10 @@ var show_sun_overlay: bool = true
 var show_roofs: bool = false
 var show_grid: bool = true
 var camera_controller = CameraController.new()
+var settlement: Node2D
+var selected_villager: Node2D
+var estate_silver: int = 80
+var codex_overlay: Control
 
 var exposed_cells: Array[Vector2i] = []
 var sun_direction: Vector2 = Vector2.RIGHT
@@ -58,6 +65,15 @@ var power_label: Label
 var lifestyle_label: Label
 var attributes_label: Label
 var chronicle_label: Label
+var info_title_label: Label
+var bribe_button: Button
+var intimidate_button: Button
+var enthrall_button: Button
+var servant_duty_row: HBoxContainer
+var servant_duty_option: OptionButton
+var silver_label: Label
+var codex_button: Button
+var interface_layer: CanvasLayer
 var pause_button: Button
 var speed_button: Button
 var sun_button: Button
@@ -72,6 +88,7 @@ func _ready() -> void:
 	_generate_demo_map()
 	_rebuild_wall_collisions()
 	_spawn_founding_vampire()
+	_spawn_settlement()
 	_build_interface()
 	camera.global_position = player.global_position
 	camera_controller.set_follow_enabled(camera, player.global_position, true)
@@ -100,6 +117,15 @@ func _process(delta: float) -> void:
 				var player_cell := _world_to_cell(player.global_position)
 				var exposed := exposed_cells.has(player_cell)
 				player.advance_simulation(minutes_to_advance, exposed, daylight_strength, daylight_strength >= 0.06)
+				if settlement != null:
+					settlement.call(
+						"advance_simulation",
+						minutes_to_advance,
+						game_minute,
+						player.global_position,
+						player.get_effective_stealth(),
+						daylight_strength >= 0.06
+					)
 				if player.is_resting and _is_night():
 					player.end_rest()
 			if floori(float(game_minute) / 5.0) != previous_sun_bucket:
@@ -107,6 +133,8 @@ func _process(delta: float) -> void:
 	if ui_refresh_accumulator >= 0.15:
 		ui_refresh_accumulator = 0.0
 		_update_vampire_ui()
+		if selected_villager != null:
+			_update_selection_details()
 
 func _ensure_movement_actions() -> void:
 	_add_key_action("move_up", KEY_W)
@@ -164,6 +192,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_Q: _use_bloodline_power()
 			KEY_C: _cycle_bloodline_power()
 			KEY_F: _toggle_camera_follow()
+			KEY_I: _toggle_codex()
 			KEY_ESCAPE: _set_tool("select")
 
 func _build_runtime_tileset() -> void:
@@ -243,6 +272,15 @@ func _spawn_founding_vampire() -> void:
 	add_child(player)
 	roofs_layer.visible = show_roofs
 
+ 
+func _spawn_settlement() -> void:
+	settlement = Node2D.new()
+	settlement.name = "Settlement"
+	settlement.set_script(SettlementManagerScript)
+	add_child(settlement)
+	settlement.call("initialize_population", floori(float(game_minute) / 60.0))
+
+
 func _rebuild_wall_collisions() -> void:
 	if collision_root != null and is_instance_valid(collision_root):
 		collision_root.queue_free()
@@ -266,6 +304,7 @@ func _rebuild_wall_collisions() -> void:
 func _build_interface() -> void:
 	var ui := CanvasLayer.new()
 	ui.name = "PrototypeUI"
+	interface_layer = ui
 	add_child(ui)
 
 	var top_panel := _make_panel()
@@ -303,6 +342,12 @@ func _build_interface() -> void:
 	roof_button.button_pressed = false
 	camera_button = _make_button(top_row, "Camera: Follow", _toggle_camera_follow)
 	camera_button.custom_minimum_size.x = 118
+	codex_button = _make_button(top_row, "Codex · I", _toggle_codex)
+	codex_button.custom_minimum_size.x = 82
+	silver_label = Label.new()
+	silver_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	silver_label.add_theme_color_override("font_color", Color(0.80, 0.72, 0.55))
+	top_row.add_child(silver_label)
 
 	var left_panel := _make_panel()
 	left_panel.anchor_left = 0.0
@@ -381,16 +426,16 @@ func _build_interface() -> void:
 	info_panel.offset_left = -245
 	info_panel.offset_right = -12
 	info_panel.offset_top = 74
-	info_panel.offset_bottom = 228
+	info_panel.offset_bottom = 408
 	ui.add_child(info_panel)
 	var info_column := VBoxContainer.new()
 	info_column.add_theme_constant_override("separation", 5)
 	info_panel.add_child(info_column)
-	var info_title := Label.new()
-	info_title.text = "SELECTED TILE"
-	info_title.add_theme_color_override("font_color", Color(0.88, 0.82, 0.73))
-	info_title.add_theme_font_size_override("font_size", 13)
-	info_column.add_child(info_title)
+	info_title_label = Label.new()
+	info_title_label.text = "SELECTED TILE"
+	info_title_label.add_theme_color_override("font_color", Color(0.88, 0.82, 0.73))
+	info_title_label.add_theme_font_size_override("font_size", 13)
+	info_column.add_child(info_title_label)
 	selected_label = Label.new()
 	selected_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	selected_label.add_theme_color_override("font_color", Color(0.80, 0.82, 0.86))
@@ -398,7 +443,36 @@ func _build_interface() -> void:
 	status_label = Label.new()
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status_label.add_theme_color_override("font_color", Color(0.92, 0.72, 0.50))
+	status_label.custom_minimum_size.y = 72
 	info_column.add_child(status_label)
+
+	var social_actions := HBoxContainer.new()
+	social_actions.add_theme_constant_override("separation", 4)
+	info_column.add_child(social_actions)
+	bribe_button = _make_button(social_actions, "Bribe · 10s", _social_bribe)
+	bribe_button.custom_minimum_size.x = 68
+	bribe_button.tooltip_text = "Spend 10 silver: increase trust and loyalty, slightly reduce suspicion."
+	intimidate_button = _make_button(social_actions, "Intimidate", _social_intimidate)
+	intimidate_button.custom_minimum_size.x = 72
+	intimidate_button.tooltip_text = "Use Might and Presence to increase fear. This also damages trust and increases suspicion."
+	enthrall_button = _make_button(social_actions, "Enthrall", _social_enthrall)
+	enthrall_button.custom_minimum_size.x = 68
+	enthrall_button.tooltip_text = "Attempt to bind this villager. High Presence, trust and low suspicion improve the chance."
+
+	servant_duty_row = HBoxContainer.new()
+	servant_duty_row.add_theme_constant_override("separation", 6)
+	servant_duty_row.visible = false
+	info_column.add_child(servant_duty_row)
+	var duty_caption := Label.new()
+	duty_caption.text = "Broad duty:"
+	duty_caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	servant_duty_row.add_child(duty_caption)
+	servant_duty_option = OptionButton.new()
+	servant_duty_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for duty_name in SettlementModel.DUTIES:
+		servant_duty_option.add_item(str(SettlementModel.DUTY_NAMES[duty_name]))
+	servant_duty_option.item_selected.connect(_on_servant_duty_selected)
+	servant_duty_row.add_child(servant_duty_option)
 
 	var bottom_panel := _make_panel()
 	bottom_panel.anchor_left = 0.0
@@ -434,7 +508,7 @@ func _build_interface() -> void:
 	grid_button.toggle_mode = true
 	grid_button.button_pressed = true
 	var help := Label.new()
-	help.text = "WASD / Arrows: move   ·   C: cycle learned gifts   ·   Q: use gift   ·   MMB/RMB drag: pan   ·   F: recenter   ·   E: feed   ·   T: rest"
+	help.text = "WASD: move   ·   Click villager: inspect   ·   Bribe / Intimidate / Enthrall: social actions   ·   C: cycle gift   ·   Q: use gift   ·   I: codex"
 	help.add_theme_font_size_override("font_size", 11)
 	help.add_theme_color_override("font_color", Color(0.64, 0.67, 0.73))
 	build_column.add_child(help)
@@ -503,9 +577,14 @@ func _handle_map_click(world_position: Vector2) -> void:
 		return
 	selected_cell = cell
 	if current_tool == "select":
+		var clicked_villager: Node2D
+		if settlement != null:
+			clicked_villager = settlement.call("find_person_at", world_position)
+		_set_selected_villager(clicked_villager)
 		_update_selection_details()
 		_refresh_overlay()
 		return
+	_set_selected_villager(null)
 	match current_tool:
 		"floor": floors_layer.set_cell(cell, 0, Vector2i(2, 0))
 		"wall": structures_layer.set_cell(cell, 0, Vector2i(3, 0))
@@ -518,6 +597,208 @@ func _handle_map_click(world_position: Vector2) -> void:
 	_rebuild_wall_collisions()
 	_update_environment(true)
 	_update_selection_details()
+
+
+func _set_selected_villager(villager: Node2D) -> void:
+	selected_villager = villager
+	if settlement != null:
+		settlement.call("set_selected_actor", selected_villager)
+
+func _update_villager_details() -> void:
+	var person: Dictionary = settlement.call("get_person_data", selected_villager)
+	if person.is_empty():
+		_set_selected_villager(null)
+		return
+	info_title_label.text = "VILLAGER · %s" % str(person.get("occupation", "Peasant")).to_upper()
+	var household := str(person.get("household", "Unknown"))
+	var duty_text := ""
+	if bool(person.get("enthralled", false)):
+		duty_text = "\nCoven duty: %s" % str(SettlementModel.DUTY_NAMES.get(str(person.get("duty", "household")), "Household"))
+	var bond_mean := SettlementModel.get_household_bond_mean(person)
+	selected_label.text = "%s\nHousehold: %s\nRoutine: %s\nHousehold bonds: %d/100" % [
+		str(person.get("name", "Unknown")),
+		household,
+		str(person.get("routine_state", "home")).capitalize(),
+		roundi(bond_mean)
+	] + duty_text
+	status_label.text = "To the sire — %s\nTrust %d · Fear %d · Suspicion %d · Loyalty %d\nNeeds — Hunger %d · Fatigue %d · Safety %d · Morale %d\n%s" % [
+		SettlementModel.get_relationship_description(person),
+		roundi(float(person.get("trust", 0.0))),
+		roundi(float(person.get("fear", 0.0))),
+		roundi(float(person.get("suspicion", 0.0))),
+		roundi(float(person.get("loyalty", 0.0))),
+		roundi(float(person.get("hunger", 0.0))),
+		roundi(float(person.get("fatigue", 0.0))),
+		roundi(float(person.get("safety", 0.0))),
+		roundi(float(person.get("morale", 0.0))),
+		str(person.get("memory", ""))
+	]
+	var in_range: bool = player.global_position.distance_to(selected_villager.global_position) <= 112.0
+	var enthralled: bool = bool(person.get("enthralled", false))
+	bribe_button.visible = not enthralled
+	intimidate_button.visible = not enthralled
+	enthrall_button.visible = not enthralled
+	bribe_button.disabled = not in_range or estate_silver < SettlementModel.BRIBE_COST
+	intimidate_button.disabled = not in_range
+	enthrall_button.disabled = not in_range
+	bribe_button.tooltip_text = "Requires proximity and 10 silver. Current treasury: %d." % estate_silver
+	if not in_range:
+		intimidate_button.tooltip_text = "Move within 112 pixels to intimidate this villager."
+		enthrall_button.tooltip_text = "Move within 112 pixels to attempt enthrallment."
+	servant_duty_row.visible = enthralled
+	if enthralled:
+		var selected_duty := SettlementModel.DUTIES.find(str(person.get("duty", "household")))
+		servant_duty_option.select(maxi(0, selected_duty))
+
+func _social_bribe() -> void:
+	_perform_villager_action("bribe")
+
+func _social_intimidate() -> void:
+	_perform_villager_action("intimidate")
+
+func _social_enthrall() -> void:
+	_perform_villager_action("enthrall")
+
+func _perform_villager_action(action: String) -> void:
+	if selected_villager == null or not is_instance_valid(selected_villager):
+		return
+	if player.global_position.distance_to(selected_villager.global_position) > 112.0:
+		player.last_message = "You must stand closer to the villager."
+		_update_vampire_ui()
+		return
+	var current_attributes: Dictionary = player.attributes.duplicate(true)
+	current_attributes["presence"] = player.get_effective_presence()
+	current_attributes["stealth"] = player.get_effective_stealth()
+	var result: Dictionary = settlement.call("perform_social_action", selected_villager, action, current_attributes, estate_silver)
+	if bool(result.get("success", false)):
+		estate_silver -= int(result.get("cost", 0))
+		var practice_action := action
+		player.record_lifestyle_event(practice_action)
+	player.last_message = str(result.get("message", "The villager does not respond."))
+	_update_vampire_ui()
+	_update_selection_details()
+
+func _on_servant_duty_selected(index: int) -> void:
+	if selected_villager == null or settlement == null:
+		return
+	if index < 0 or index >= SettlementModel.DUTIES.size():
+		return
+	var duty := SettlementModel.DUTIES[index]
+	settlement.call("assign_servant_duty", selected_villager, duty)
+	_update_selection_details()
+
+func _get_power_description(power_key: String) -> String:
+	for entry in VampireCodex.get_power_entries():
+		if str(entry.get("key", "")) == power_key:
+			return "%s — %s" % [str(entry.get("name", power_key)), str(entry.get("description", ""))]
+	return "The effect of this gift is not recorded in the current codex."
+
+func _toggle_codex() -> void:
+	if codex_overlay != null and is_instance_valid(codex_overlay):
+		codex_overlay.queue_free()
+		codex_overlay = null
+		return
+	_build_codex_overlay()
+
+func _build_codex_overlay() -> void:
+	codex_overlay = Control.new()
+	codex_overlay.name = "VampireCodexOverlay"
+	codex_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	interface_layer.add_child(codex_overlay)
+	var shade := ColorRect.new()
+	shade.color = Color(0.015, 0.018, 0.028, 0.88)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	codex_overlay.add_child(shade)
+
+	var panel := _make_panel()
+	panel.anchor_left = 0.08
+	panel.anchor_right = 0.92
+	panel.anchor_top = 0.07
+	panel.anchor_bottom = 0.93
+	codex_overlay.add_child(panel)
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 8)
+	panel.add_child(content)
+
+	var header := HBoxContainer.new()
+	content.add_child(header)
+	var title := Label.new()
+	title.text = "THE VAMPIRE'S CODEX  //  ATTRIBUTES & BLOODLINE GIFTS"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_theme_font_size_override("font_size", 18)
+	title.add_theme_color_override("font_color", Color(0.90, 0.78, 0.63))
+	header.add_child(title)
+	var close := Button.new()
+	close.text = "Close  [I]"
+	close.pressed.connect(_toggle_codex)
+	header.add_child(close)
+	var intro := Label.new()
+	intro.text = "Full mechanical descriptions. Durations and costs are in in-game minutes and stored human-blood units unless otherwise stated."
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	intro.add_theme_color_override("font_color", Color(0.72, 0.75, 0.82))
+	content.add_child(intro)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	content.add_child(scroll)
+	var entries := VBoxContainer.new()
+	entries.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	entries.add_theme_constant_override("separation", 8)
+	scroll.add_child(entries)
+
+	_add_codex_section(entries, "ATTRIBUTES", "Base attributes describe the vampire's capabilities. The numbers shown on the estate HUD are current values.")
+	for stat in VampireCodex.get_attribute_entries():
+		_add_codex_entry(entries, str(stat["name"]), str(stat["description"]))
+	_add_codex_section(entries, "BLOODLINE GIFTS", "Only gifts already unlocked can be cycled with C. Q activates the currently selected gift. All listed cooldowns are 90 in-game minutes.")
+	for gift in VampireCodex.get_power_entries():
+		_add_codex_entry(entries, "%s · %s" % [str(gift["bloodline"]), str(gift["name"])], str(gift["description"]))
+	_add_codex_section(entries, "HUMAN RELATIONS", "Villagers keep separate measures of trust, fear, suspicion and loyalty. High Presence, trust and fear help enthrallment; high human Will and suspicion resist it. Stealth reduces how quickly an observed vampire attracts suspicion.")
+	_add_codex_entry(entries, "Bribery", "Costs 10 silver. Increases trust and loyalty, slightly reduces suspicion. Can only be used nearby.")
+	_add_codex_entry(entries, "Intimidation", "Uses the sire's Presence and Might against the villager's Will. It increases fear and a little loyalty, but also damages trust and raises suspicion.")
+	_add_codex_entry(entries, "Enthrallment", "A social influence check, not a guaranteed action. Presence is the strongest contributor. Trust and fear help; suspicion and human Will resist. Failure raises suspicion.")
+	_add_codex_section(entries, "SIMULATION LIMITS", "M4 includes daily schedules, basic needs, household bonds, and local rumor spread. Villagers currently use simple waypoint movement, not full obstacle-aware pathfinding. Their jobs do not yet produce a complete economy.")
+
+func _add_codex_section(parent: VBoxContainer, heading: String, description: String) -> void:
+	var title := Label.new()
+	title.text = heading
+	title.add_theme_font_size_override("font_size", 15)
+	title.add_theme_color_override("font_color", Color(0.88, 0.72, 0.53))
+	parent.add_child(title)
+	var body := Label.new()
+	body.text = description
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_theme_color_override("font_color", Color(0.72, 0.75, 0.82))
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(body)
+
+func _add_codex_entry(parent: VBoxContainer, heading: String, description: String) -> void:
+	var card := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.08, 0.09, 0.12, 0.95)
+	style.border_color = Color(0.24, 0.22, 0.22, 0.9)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(3)
+	style.content_margin_left = 8
+	style.content_margin_right = 8
+	style.content_margin_top = 6
+	style.content_margin_bottom = 6
+	card.add_theme_stylebox_override("panel", style)
+	parent.add_child(card)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 3)
+	card.add_child(column)
+	var title := Label.new()
+	title.text = heading
+	title.add_theme_color_override("font_color", Color(0.89, 0.83, 0.73))
+	column.add_child(title)
+	var body := Label.new()
+	body.text = description
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_theme_color_override("font_color", Color(0.75, 0.77, 0.82))
+	column.add_child(body)
+
 
 func _interact_feed() -> void:
 	if player == null or player.is_dead or player.is_resting:
@@ -575,6 +856,19 @@ func _update_vampire_ui() -> void:
 	var power_name := _power_display_name(str(player.power_key))
 	var cooldown_text := "Ready" if player.power_cooldown_minutes <= 0.0 else "%d min" % ceili(player.power_cooldown_minutes)
 	power_label.text = "Q · %s\nGift: %s  ·  C: cycle" % [power_name, cooldown_text]
+	power_label.tooltip_text = _get_power_description(str(player.power_key))
+	var settlement_summary: Dictionary = settlement.call("get_population_summary") if settlement != null else {}
+	silver_label.text = "Silver: %d · Residents: %d · Bound: %d" % [
+		estate_silver,
+		int(settlement_summary.get("population", 0)),
+		int(settlement_summary.get("enthralled", 0))
+	]
+	silver_label.tooltip_text = "Village: %d residents · %d enthralled · %d fearful · %d suspicious" % [
+		int(settlement_summary.get("population", 0)),
+		int(settlement_summary.get("enthralled", 0)),
+		int(settlement_summary.get("fearful", 0)),
+		int(settlement_summary.get("suspicious", 0))
+	]
 	var hunger_state: String = player.get_current_hunger_label()
 	var status: String = hunger_state
 	if player.is_resting:
@@ -724,6 +1018,15 @@ func _refresh_overlay() -> void:
 func _update_selection_details() -> void:
 	if selected_label == null or status_label == null:
 		return
+	if selected_villager != null and is_instance_valid(selected_villager) and settlement != null:
+		_update_villager_details()
+		return
+	info_title_label.text = "SELECTED TILE"
+	if bribe_button != null:
+		bribe_button.visible = false
+		intimidate_button.visible = false
+		enthrall_button.visible = false
+		servant_duty_row.visible = false
 	if selected_cell.x < 0:
 		selected_label.text = "No tile selected."
 		status_label.text = ""

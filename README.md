@@ -54,6 +54,52 @@ Implemented drawbacks: Restless Hunger, Sun-Frail, Sacred Aversion, Riverbound, 
 
 Some drawbacks are recorded on the sire profile now, but their full world consequences depend on systems that arrive later. In particular, Dark Father/Mother restricts future siring to child vampires; child-vampire creation, adult-donor eligibility rules, sacred-object interactions, river traversal, authority investigations, and safe-house travel are not yet playable.
 
+## M4 — human settlement and social web
+
+M4 introduces a starter population around the manor and the first working social-control loop.
+
+### The village
+
+- Eight named villagers across four households: Alder, Reed, Mill, and Thorn.
+- Occupations include Miller, Weaver, Woodcutter, Herbalist, Reeve, Guard, and Farmer.
+- Daily routine: work during the day, shared midday meal, evening leisure on the village green, and home at night. Guards patrol late at night.
+- Villagers move between home, work, gathering, and assigned-service waypoints.
+- Needs include hunger, fatigue, safety, and morale. Work raises fatigue; meals and rest reduce needs; fear and insecurity can erode morale.
+- Household members maintain changing relationship bonds. Suspicion and rumor can spread between household members over time.
+- Villagers who observe the vampire may become suspicious. Higher vampire Stealth reduces how quickly that suspicion grows.
+
+### Relationships with the sire
+
+Select a villager by clicking their sprite while the Select tool is active. Social actions require the vampire to be within **112 pixels**.
+
+| Action | Effect |
+|---|---|
+| **Bribe** | Costs 10 silver. Increases trust and loyalty, slightly reduces suspicion. The estate begins with 80 silver. |
+| **Intimidate** | Uses vampire Presence and Might against human Will. Increases fear and a little loyalty, but reduces trust and increases suspicion. |
+| **Enthrall** | Attempts to bind the villager. High Presence is the strongest influence; trust, fear, and Stealth help, while human Will and suspicion resist. Failure increases suspicion. |
+
+Villager details show occupation, household, current routine, household bond strength, trust, fear, suspicion, loyalty, hunger, fatigue, safety, morale, and the latest memory.
+
+Enthralled residents accept broad duties rather than individual task micromanagement:
+- **Household** — resume their ordinary routine.
+- **Estate Steward** — serve around the manor during the day.
+- **Blood Courier** — report to the blood-vault waypoint during the day.
+- **Night Watch** — patrol the manor approach after dusk.
+
+### Vampire mechanics Codex
+
+Press **I** or click **Codex** to open a scrollable reference covering all six attributes and all fifteen starting/advanced bloodline gifts. It includes numerical power effects, durations, travel distances, blood costs, and cooldowns. The active gift's tooltip repeats its full description.
+
+Current attribute effects:
+- **Might** contributes to intimidation pressure.
+- **Agility** increases movement speed by 5.5% per point above 4.
+- **Endurance** contributes 10 maximum health per point. Ironhide temporarily adds Endurance and health.
+- **Presence** strongly improves intimidation and enthrallment.
+- **Will** improves the sire's influence and will be expanded into broader supernatural resistance later.
+- **Stealth** reduces suspicion growth and improves enthrallment influence. Wraith Form temporarily raises effective Stealth.
+
+The Codex distinguishes implemented effects from future uses. Combat, labor efficiency, and several broader attribute checks are not yet implemented.
+
 ## M3 — lifestyle-driven evolution
 
 The founding vampire's development is determined by the life they lead. The player cannot assign level-up points or select newly learned gifts. Actions build hidden lifestyle affinities; at each automatic awakening the strongest established tendency determines which attribute improves.
@@ -130,20 +176,23 @@ The GitHub Actions workflow downloads Godot 4.8 stable and runs:
 1. Project import/resource parsing.
 2. Sunlight model unit tests.
 3. Vampire creation and bloodline rule tests.
-4. Lifestyle progression tests.
-5. Vampire pawn behavior tests.
-6. Camera follow/free-pan tests.
-7. Character creation UI smoke test.
-8. Estate scene resource test.
-9. A short headless launch of the configured game entry scene.
+4. Human settlement model and social-action tests.
+5. Vampire Codex completeness tests.
+6. Scrollable Codex UI smoke test.
+7. Lifestyle progression tests.
+8. Vampire pawn behavior tests.
+9. Camera follow/free-pan tests.
+10. Character creation UI smoke test.
+11. Estate scene resource test.
+12. A short headless launch of the configured game entry scene.
 
-**Verified M3 progression build:** the Godot 4.8 headless workflow completed successfully on commit `ea979c4dc29c013e1fa2d5f86ed1fd5ca2721ba7`. It passed 108 assertions (14 sunlight, 28 creation rules, 24 lifestyle progression, 20 vampire behavior, 8 camera, 7 creator UI, and 7 estate-scene resource checks), with zero failures. Project import and the short game-entry launch also passed. [View the successful run](https://github.com/palimpsestate/Vesperhold/actions/runs/50419681289).
+**Verified M4 branch head:** the Godot 4.8 headless workflow completed successfully on commit `5889851e849e7f3a114c04c239281f81f0727d05`. It passed **210 assertions with zero failures**: 14 sunlight, 28 vampire creation, 24 lifestyle progression, 43 settlement/social simulation, 43 Codex content, 8 scrollable Codex UI, 28 vampire behavior, 8 camera, 7 creator UI, and 7 estate-scene checks. Project import and the short game-entry launch also passed. [View the successful run](https://github.com/palimpsestate/Vesperhold/actions/runs/50444288960).
 
 This is automated headless/runtime validation. It does not replace a visual review of the interactive manor in a desktop Godot window.
 
 ## Not yet implemented
 
-M3 implements in-session lifestyle-driven attribute growth and bloodline-gift unlocks. Not yet implemented: autonomous humans and jobs, enthrallment and trust checks, living-donor feeding, siring and child-vampire gameplay, dynasty succession and inherited lifestyle histories, saving/loading progression, combat, weapons and armor, room recognition, construction resource costs, full river/sacred-object effects, regional politics, the Legendary Vampire investigation, and safe-house travel. Some related drawbacks are currently data-only flags so their future costs and restrictions can be connected without changing character creation data.
+M4 adds a small human settlement, household relationships, needs, rumors, bribery, intimidation, enthrallment, and broad servant duties. Not yet implemented: larger autonomous populations, obstacle-aware pathfinding, a complete production/trade economy, living-donor feeding, vampire siring and child-vampire gameplay, dynasty succession and inherited lifestyle histories, saving/loading progression, combat and weapons, room recognition, construction resource costs, full river/sacred-object effects, regional politics, the Legendary Vampire investigation, and safe-house travel. Some related drawbacks are currently data-only flags so their future costs and restrictions can be connected without changing character creation data.
 
 ## Source layout
 
@@ -160,6 +209,10 @@ Vesperhold/
 ├── scripts/
 │   ├── character_creation.gd
 │   ├── game_state.gd
+│   ├── settlement_manager.gd
+│   ├── settlement_model.gd
+│   ├── settlement_villager.gd
+│   ├── vampire_codex.gd
 │   ├── lifestyle_progression.gd
 │   ├── main.gd
 │   ├── sun_overlay.gd
@@ -169,6 +222,9 @@ Vesperhold/
 ├── tests/
 │   ├── test_character_creation_smoke.gd
 │   ├── test_lifestyle_progression.gd
+│   ├── test_settlement_model.gd
+│   ├── test_vampire_codex.gd
+│   ├── test_codex_ui_smoke.gd
 │   ├── test_scene_smoke.gd
 │   ├── test_sunlight_model.gd
 │   ├── test_vampire_pawn.gd

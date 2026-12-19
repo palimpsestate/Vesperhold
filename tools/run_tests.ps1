@@ -9,6 +9,9 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 $Tests = @(
     "test_sunlight_model",
     "test_vampire_rules",
+    "test_settlement_model",
+    "test_vampire_codex",
+    "test_codex_ui_smoke",
     "test_lifestyle_progression",
     "test_vampire_pawn",
     "test_camera_controller",
