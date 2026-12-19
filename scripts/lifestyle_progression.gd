@@ -137,6 +137,13 @@ func record_action(action: String, detail: String = "") -> Array[Dictionary]:
 		"power_use":
 			affinity = str(POWER_AFFINITIES.get(detail, ""))
 			amount = 2
+		"bribe":
+			affinity = "dominion"
+		"intimidate":
+			affinity = "ferocity"
+		"enthrall":
+			affinity = "dominion"
+			amount = 2
 		_:
 			return []
 
