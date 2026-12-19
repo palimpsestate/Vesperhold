@@ -130,10 +130,12 @@ The GitHub Actions workflow downloads Godot 4.8 stable and runs:
 1. Project import/resource parsing.
 2. Sunlight model unit tests.
 3. Vampire creation and bloodline rule tests.
-4. Vampire pawn behavior tests.
-5. Character creation UI smoke test.
-6. Estate scene resource test.
-7. A short headless launch of the configured game entry scene.
+4. Lifestyle progression tests.
+5. Vampire pawn behavior tests.
+6. Camera follow/free-pan tests.
+7. Character creation UI smoke test.
+8. Estate scene resource test.
+9. A short headless launch of the configured game entry scene.
 
 **Verified M2 build, sire-creation fixes, and camera controls:** the Godot 4.8 headless workflow completed successfully on commit `53bc6ca3651b9c953bcec092ce80008679c0f763`. It passed 75 assertions (14 sunlight, 28 creation rules, 11 vampire behavior, 8 camera, 7 creator UI, and 7 estate-scene resource checks), with zero failures. Project import and the short game-entry launch also passed. The creator UI test verifies the fixed Awaken action is visible and inside the compact viewport; camera tests verify sire-follow, release to free-pan, and recentering. [View the successful run](https://github.com/palimpsestate/Vesperhold/actions/runs/50414249809).
 
@@ -141,7 +143,7 @@ This is automated headless/runtime validation. It does not replace a visual revi
 
 ## Not yet implemented
 
-M2 deliberately stops before villagers and full colony simulation. Not yet implemented: autonomous humans and jobs, enthrallment and trust checks, living-donor feeding, siring and child-vampire gameplay, dynasty succession, lifestyle-driven long-term stat/ability growth, combat, weapons and armor, room recognition, construction resource costs, save/load, full river/sacred-object effects, regional politics, the Legendary Vampire investigation, and safe-house travel. Some related drawbacks are currently data-only flags so their future costs and restrictions can be connected without changing character creation data.
+M3 implements in-session lifestyle-driven attribute growth and bloodline-gift unlocks. Not yet implemented: autonomous humans and jobs, enthrallment and trust checks, living-donor feeding, siring and child-vampire gameplay, dynasty succession and inherited lifestyle histories, saving/loading progression, combat, weapons and armor, room recognition, construction resource costs, full river/sacred-object effects, regional politics, the Legendary Vampire investigation, and safe-house travel. Some related drawbacks are currently data-only flags so their future costs and restrictions can be connected without changing character creation data.
 
 ## Source layout
 
@@ -158,6 +160,7 @@ Vesperhold/
 ├── scripts/
 │   ├── character_creation.gd
 │   ├── game_state.gd
+│   ├── lifestyle_progression.gd
 │   ├── main.gd
 │   ├── sun_overlay.gd
 │   ├── sunlight_model.gd
@@ -165,6 +168,7 @@ Vesperhold/
 │   └── vampire_rules.gd
 ├── tests/
 │   ├── test_character_creation_smoke.gd
+│   ├── test_lifestyle_progression.gd
 │   ├── test_scene_smoke.gd
 │   ├── test_sunlight_model.gd
 │   ├── test_vampire_pawn.gd
