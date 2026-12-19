@@ -71,6 +71,15 @@ func _test_needs_and_household_relationships() -> void:
 	var bond_before := SettlementModel.get_household_bond_mean(people[0])
 	SettlementModel.simulate_social_hour(people)
 	_check(SettlementModel.get_household_bond_mean(people[0]) > bond_before, "healthy household members strengthen their bonds over time")
+	var fearful := SettlementModel.create_demo_population()[0]
+	fearful["fear"] = 80.0
+	var safety_before: float = fearful["safety"]
+	SettlementModel.advance_person(fearful, 60, 23)
+	_check(float(fearful["safety"]) < safety_before, "fear reduces a villager's sense of safety")
+	var secure := SettlementModel.create_demo_population()[0]
+	var secure_safety: float = secure["safety"]
+	SettlementModel.advance_person(secure, 60, 23)
+	_check(float(secure["safety"]) > secure_safety, "a calm villager regains safety at home")
 
 func _test_rumor_spread() -> void:
 	var people := SettlementModel.create_demo_population()
