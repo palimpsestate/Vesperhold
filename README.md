@@ -54,6 +54,23 @@ Implemented drawbacks: Restless Hunger, Sun-Frail, Sacred Aversion, Riverbound, 
 
 Some drawbacks are recorded on the sire profile now, but their full world consequences depend on systems that arrive later. In particular, Dark Father/Mother restricts future siring to child vampires; child-vampire creation, adult-donor eligibility rules, sacred-object interactions, river traversal, authority investigations, and safe-house travel are not yet playable.
 
+## M3 — lifestyle-driven evolution
+
+The founding vampire's development is determined by the life they lead. The player cannot assign level-up points or select newly learned gifts. Actions build hidden lifestyle affinities; at each automatic awakening the strongest established tendency determines which attribute improves.
+
+Currently tracked behavior includes:
+- Feeding from stored blood, building predatory instinct.
+- Activating a bloodline gift, practicing that gift's discipline.
+- Resting in the founding crypt, deepening adaptation.
+- Surviving prolonged direct sunlight exposure, building fortitude.
+- Traveling a meaningful distance during nighttime, deepening shadowcraft.
+
+Awakenings automatically increase a related base attribute, with a growth cap of 15. Endurance growth also increases maximum health. Repeated use of bloodline gifts can automatically unlock additional powers. The player may cycle among gifts already earned with **C**, but cannot choose what is learned.
+
+The **The Shaping of Blood** panel shows the awakening stage, broad lifestyle tendencies, and the latest transformation or newly awakened gift. It deliberately does not show affinity scores, exact unlock thresholds, or a prediction of the precise next stat or ability.
+
+Progression currently exists for the active campaign session only. Save/load and inheritance of accumulated lifestyle history across succession are reserved for later milestones.
+
 ## M2 — playing the founding vampire
 
 After character creation, the sire begins in the manor crypt. The estate HUD displays health, hunger, stored blood, bloodline and active gift. The camera follows the sire by default with smooth tracking. Middle- or right-mouse dragging enters free-look mode for scouting the estate; press `F` or use the Camera button to snap back to the sire and resume following.
@@ -63,7 +80,8 @@ After character creation, the sire begins in the manor crypt. The estate HUD dis
 | `WASD` or arrow keys | Move the vampire; the camera follows the sire by default |
 | `E` | Feed from the sealed blood vault when nearby |
 | `T` | Rest in the founding crypt; ordinary vampires wake automatically at dusk |
-| `Q` | Activate the bloodline gift |
+| `Q` | Activate the active bloodline gift |
+| `C` | Cycle through gifts already learned through lifestyle progression |
 | `Space` | Pause/resume the simulation clock |
 | `1`–`6` | Select, floor, wall, door, roof, erase tools |
 | Left click | Select a tile or use the active construction tool |
