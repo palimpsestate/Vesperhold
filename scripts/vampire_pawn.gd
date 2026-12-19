@@ -241,6 +241,9 @@ func cycle_bloodline_power() -> String:
 func get_lifestyle_summary() -> Dictionary:
 	return lifestyle.get_public_summary()
 
+func record_lifestyle_event(action: String) -> void:
+	_record_lifestyle_action(action)
+
 func _record_lifestyle_action(action: String, detail: String = "") -> void:
 	var old_endurance := int(attributes.get("endurance", 4))
 	var events: Array[Dictionary] = lifestyle.record_action(action, detail)
