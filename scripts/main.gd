@@ -621,7 +621,7 @@ func _update_villager_details() -> void:
 		str(person.get("routine_state", "home")).capitalize(),
 		roundi(bond_mean)
 	] + duty_text
-	status_label.text = "To the sire — %s\nTrust %d · Fear %d · Suspicion %d · Loyalty %d\nNeeds — Hunger %d · Fatigue %d · Morale %d\n%s" % [
+	status_label.text = "To the sire — %s\nTrust %d · Fear %d · Suspicion %d · Loyalty %d\nNeeds — Hunger %d · Fatigue %d · Safety %d · Morale %d\n%s" % [
 		SettlementModel.get_relationship_description(person),
 		roundi(float(person.get("trust", 0.0))),
 		roundi(float(person.get("fear", 0.0))),
@@ -629,6 +629,7 @@ func _update_villager_details() -> void:
 		roundi(float(person.get("loyalty", 0.0))),
 		roundi(float(person.get("hunger", 0.0))),
 		roundi(float(person.get("fatigue", 0.0))),
+		roundi(float(person.get("safety", 0.0))),
 		roundi(float(person.get("morale", 0.0))),
 		str(person.get("memory", ""))
 	]
