@@ -2,6 +2,7 @@ extends Node2D
 ## Lightweight villager pawn. The settlement model owns social and need values;
 ## this node presents its location, daily routine and selection state.
 
+const SettlementModel = preload("res://scripts/settlement_model.gd")
 const TILE_SIZE: float = 32.0
 const WALK_SPEED: float = 31.0
 
@@ -33,7 +34,7 @@ func set_selected(value: bool) -> void:
 	queue_redraw()
 
 func refresh_routine(hour: int) -> void:
-	var routine := SettlementModel.get_routine_state(data, hour)
+	var routine: String = SettlementModel.get_routine_state(data, hour)
 	data["routine_state"] = routine
 	var cell: Vector2i = SettlementModel.get_destination_cell(data, routine)
 	data["destination_cell"] = cell
