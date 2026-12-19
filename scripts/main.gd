@@ -56,6 +56,7 @@ var hunger_bar: ProgressBar
 var blood_label: Label
 var power_label: Label
 var lifestyle_label: Label
+var attributes_label: Label
 var chronicle_label: Label
 var pause_button: Button
 var speed_button: Button
@@ -348,7 +349,7 @@ func _build_interface() -> void:
 	legacy_panel.offset_left = 12
 	legacy_panel.offset_right = 265
 	legacy_panel.offset_top = 366
-	legacy_panel.offset_bottom = 516
+	legacy_panel.offset_bottom = 540
 	ui.add_child(legacy_panel)
 	var legacy_column := VBoxContainer.new()
 	legacy_column.add_theme_constant_override("separation", 4)
@@ -362,6 +363,11 @@ func _build_interface() -> void:
 	lifestyle_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	lifestyle_label.add_theme_color_override("font_color", Color(0.78, 0.79, 0.85))
 	legacy_column.add_child(lifestyle_label)
+	attributes_label = Label.new()
+	attributes_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	attributes_label.add_theme_font_size_override("font_size", 11)
+	attributes_label.add_theme_color_override("font_color", Color(0.65, 0.70, 0.78))
+	legacy_column.add_child(attributes_label)
 	chronicle_label = Label.new()
 	chronicle_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	chronicle_label.add_theme_color_override("font_color", Color(0.91, 0.76, 0.53))
@@ -583,6 +589,15 @@ func _update_vampire_ui() -> void:
 	lifestyle_label.text = "%s\n%s" % [
 		str(progression.get("awakening", "Unawakened")),
 		str(progression.get("forecast", "Your nature is still taking shape."))
+	]
+	var stats: Dictionary = player.attributes
+	attributes_label.text = "MIG %d · AGI %d · END %d\nPRE %d · WILL %d · STL %d" % [
+		int(stats.get("might", 4)),
+		int(stats.get("agility", 4)),
+		int(stats.get("endurance", 4)),
+		int(stats.get("presence", 4)),
+		int(stats.get("will", 4)),
+		int(stats.get("stealth", 4))
 	]
 	chronicle_label.text = str(progression.get("latest_transformation", "Your bloodline has not yet changed."))
 	var latest_unlock := str(progression.get("latest_unlock", ""))
