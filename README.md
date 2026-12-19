@@ -178,12 +178,13 @@ The GitHub Actions workflow downloads Godot 4.8 stable and runs:
 3. Vampire creation and bloodline rule tests.
 4. Human settlement model and social-action tests.
 5. Vampire Codex completeness tests.
-6. Lifestyle progression tests.
-7. Vampire pawn behavior tests.
-8. Camera follow/free-pan tests.
-9. Character creation UI smoke test.
-10. Estate scene resource test.
-11. A short headless launch of the configured game entry scene.
+6. Scrollable Codex UI smoke test.
+7. Lifestyle progression tests.
+8. Vampire pawn behavior tests.
+9. Camera follow/free-pan tests.
+10. Character creation UI smoke test.
+11. Estate scene resource test.
+12. A short headless launch of the configured game entry scene.
 
 **Verified M4 build:** the Godot 4.8 headless workflow completed successfully on code commit `a8109b7915fe6394adb976097263502df86f91fd`. It passed **202 assertions with zero failures**: 14 sunlight, 28 vampire creation, 24 lifestyle progression, 43 settlement/social simulation, 43 Codex, 28 vampire behavior, 8 camera, 7 creator UI, and 7 estate-scene checks. Project import and the short game-entry launch also passed. [View the successful run](https://github.com/palimpsestate/Vesperhold/actions/runs/50444048763).
 
@@ -223,6 +224,7 @@ Vesperhold/
 │   ├── test_lifestyle_progression.gd
 │   ├── test_settlement_model.gd
 │   ├── test_vampire_codex.gd
+│   ├── test_codex_ui_smoke.gd
 │   ├── test_scene_smoke.gd
 │   ├── test_sunlight_model.gd
 │   ├── test_vampire_pawn.gd
