@@ -629,7 +629,7 @@ func _update_villager_details() -> void:
 		roundi(float(person.get("morale", 0.0))),
 		str(person.get("memory", ""))
 	]
-	var in_range := player.global_position.distance_to(selected_villager.global_position) <= 112.0
+	var in_range: bool = player.global_position.distance_to(selected_villager.global_position) <= 112.0
 	var enthralled: bool = bool(person.get("enthralled", false))
 	bribe_button.visible = not enthralled
 	intimidate_button.visible = not enthralled
