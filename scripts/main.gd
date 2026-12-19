@@ -133,6 +133,8 @@ func _process(delta: float) -> void:
 	if ui_refresh_accumulator >= 0.15:
 		ui_refresh_accumulator = 0.0
 		_update_vampire_ui()
+		if selected_villager != null:
+			_update_selection_details()
 
 func _ensure_movement_actions() -> void:
 	_add_key_action("move_up", KEY_W)
@@ -302,6 +304,7 @@ func _rebuild_wall_collisions() -> void:
 func _build_interface() -> void:
 	var ui := CanvasLayer.new()
 	ui.name = "PrototypeUI"
+	interface_layer = ui
 	add_child(ui)
 
 	var top_panel := _make_panel()
@@ -659,7 +662,9 @@ func _perform_villager_action(action: String) -> void:
 		player.last_message = "You must stand closer to the villager."
 		_update_vampire_ui()
 		return
-	var result: Dictionary = settlement.call("perform_social_action", selected_villager, action, player.attributes, estate_silver)
+	var current_attributes: Dictionary = player.attributes.duplicate(true)
+	current_attributes["presence"] = player.get_effective_presence()
+	var result: Dictionary = settlement.call("perform_social_action", selected_villager, action, current_attributes, estate_silver)
 	if bool(result.get("success", false)):
 		estate_silver -= int(result.get("cost", 0))
 		var practice_action := action
