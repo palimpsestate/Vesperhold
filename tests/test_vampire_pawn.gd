@@ -8,6 +8,12 @@ var passed: int = 0
 var failed: int = 0
 
 func _initialize() -> void:
+	call_deferred("_run_tests")
+
+func _run_tests() -> void:
+	# Physics queries such as CharacterBody2D.test_move require the test pawn
+	# to have entered the SceneTree before the behavior test invokes them.
+	await process_frame
 	_test_feeding_consumes_stored_blood()
 	_test_empty_blood_stock_blocks_feeding()
 	_test_sunlight_damages_vampire()
