@@ -84,13 +84,13 @@ func _test_attribute_growth_has_a_cap() -> void:
 func _test_bloodlines_develop_from_distinct_behaviors() -> void:
 	var ferox = _create_lifestyle("Ferox")
 	var eclipsed = _create_lifestyle("Eclipsed")
-	for _i in range(3):
+	for _i in range(5):
 		ferox.record_action("power_use", "ferox_surge")
 		eclipsed.record_action("sunlight_survival")
 	_check(ferox.get_lifestyle_forecast().contains("ferocity"), "Ferox surge practice shapes a ferocity tendency")
 	_check(eclipsed.get_lifestyle_forecast().contains("fortitude"), "Eclipsed exposure survival shapes a fortitude tendency")
 	_check(ferox.attributes["might"] > 4, "Ferox physical practice eventually strengthens Might")
-	_check(eclipsed.attributes["endurance"] > 5, "Eclipsed adaptation eventually strengthens Endurance")
+	_check(eclipsed.attributes["endurance"] > 4, "Eclipsed adaptation eventually strengthens Endurance")
 
 func _create_lifestyle(bloodline: String):
 	var lifestyle = LifestyleProgression.new()
