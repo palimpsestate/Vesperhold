@@ -109,8 +109,15 @@ static func advance_person(person: Dictionary, minutes: int, hour: int) -> void:
 		morale += elapsed * 0.003
 	if fatigue > 80.0:
 		morale -= elapsed * 0.008
-	if float(person.get("fear", 0.0)) > 50.0:
+	var fear_level := float(person.get("fear", 0.0))
+	if fear_level > 50.0:
 		morale -= elapsed * 0.006
+	if fear_level > 35.0:
+		safety -= elapsed * 0.012
+	elif (state == "home" or state == "leisure") and fear_level < 25.0:
+		safety += elapsed * 0.006
+	if safety < 35.0:
+		morale -= elapsed * 0.004
 	if bool(person.get("enthralled", false)):
 		morale = maxf(morale, 35.0)
 	person["hunger"] = clampf(hunger, 0.0, 100.0)
