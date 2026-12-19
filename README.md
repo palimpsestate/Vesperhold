@@ -67,7 +67,7 @@ Currently tracked behavior includes:
 
 Awakenings automatically increase a related base attribute, with a growth cap of 15. Endurance growth also increases maximum health. Repeated use of bloodline gifts can automatically unlock additional powers. The player may cycle among gifts already earned with **C**, but cannot choose what is learned.
 
-The **The Shaping of Blood** panel shows the awakening stage, broad lifestyle tendencies, and the latest transformation or newly awakened gift. It deliberately does not show affinity scores, exact unlock thresholds, or a prediction of the precise next stat or ability.
+The **The Shaping of Blood** panel shows the awakening stage, broad lifestyle tendencies, current six base attributes, and the latest transformation or newly awakened gift. It deliberately does not show affinity scores, exact unlock thresholds, or a prediction of the precise next stat or ability.
 
 Progression currently exists for the active campaign session only. Save/load and inheritance of accumulated lifestyle history across succession are reserved for later milestones.
 
@@ -137,7 +137,7 @@ The GitHub Actions workflow downloads Godot 4.8 stable and runs:
 8. Estate scene resource test.
 9. A short headless launch of the configured game entry scene.
 
-**Verified M2 build, sire-creation fixes, and camera controls:** the Godot 4.8 headless workflow completed successfully on commit `53bc6ca3651b9c953bcec092ce80008679c0f763`. It passed 75 assertions (14 sunlight, 28 creation rules, 11 vampire behavior, 8 camera, 7 creator UI, and 7 estate-scene resource checks), with zero failures. Project import and the short game-entry launch also passed. The creator UI test verifies the fixed Awaken action is visible and inside the compact viewport; camera tests verify sire-follow, release to free-pan, and recentering. [View the successful run](https://github.com/palimpsestate/Vesperhold/actions/runs/50414249809).
+**Verified M3 progression build:** the Godot 4.8 headless workflow completed successfully on commit `fb8f0b370b68cd4a0b594d865a6d94cba8be6828`. It passed 108 assertions (14 sunlight, 28 creation rules, 24 lifestyle progression, 20 vampire behavior, 8 camera, 7 creator UI, and 7 estate-scene resource checks), with zero failures. Project import and the short game-entry launch also passed. [View the successful run](https://github.com/palimpsestate/Vesperhold/actions/runs/50419516734).
 
 This is automated headless/runtime validation. It does not replace a visual review of the interactive manor in a desktop Godot window.
 
